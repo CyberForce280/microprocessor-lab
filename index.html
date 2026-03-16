@@ -1,0 +1,3549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖥️ مختبر المعالجات المايكروية - 8086 Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #030712;
+    --bg-card: #0d1117;
+    --bg-panel: #111827;
+    --border: #1f2937;
+    --border-glow: #00ff9d33;
+    --primary: #00ff9d;
+    --primary-dim: #00ff9d44;
+    --secondary: #00bfff;
+    --secondary-dim: #00bfff33;
+    --accent: #ff6b35;
+    --accent-dim: #ff6b3533;
+    --purple: #a855f7;
+    --purple-dim: #a855f733;
+    --yellow: #fbbf24;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --text-muted: #374151;
+    --font-ar: 'Cairo', sans-serif;
+    --font-code: 'Fira Code', monospace;
+    --glow: 0 0 20px var(--primary-dim), 0 0 40px var(--primary-dim);
+    --glow-blue: 0 0 20px var(--secondary-dim), 0 0 40px var(--secondary-dim);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: var(--font-ar);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--primary-dim); border-radius: 3px; }
+
+  /* === GRID BACKGROUND === */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(var(--text-muted) 1px, transparent 1px),
+      linear-gradient(90deg, var(--text-muted) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* === HEADER === */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(3,7,18,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--primary);
+    text-shadow: var(--glow);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--primary);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: var(--glow);
+  }
+
+  .header-nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font-ar);
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-dim);
+  }
+
+  /* === MAIN LAYOUT === */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* === PAGES === */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* === HERO === */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--primary-dim);
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--primary); text-shadow: var(--glow); }
+  .hero p {
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 600px;
+    margin: 0 auto 32px;
+  }
+
+  /* === CARDS GRID === */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--card-color, var(--primary)), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover { border-color: var(--card-color, var(--primary)); transform: translateY(-2px); }
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 12px;
+    background: var(--primary-dim);
+  }
+
+  .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .card p { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+  .card-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--primary-dim);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+
+  /* === SECTION TITLE === */
+  .section-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-title span { color: var(--primary); }
+
+  /* === LAB PANEL === */
+  .lab-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .lab-header {
+    background: var(--bg-panel);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .lab-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lab-body { padding: 20px; }
+
+  /* === CODE EDITOR === */
+  .code-editor {
+    background: #0a0e17;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: var(--font-code);
+  }
+  .code-editor-header {
+    background: var(--bg-panel);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red { background: #ef4444; }
+  .dot-yellow { background: #fbbf24; }
+  .dot-green { background: #22c55e; }
+  .code-editor-title { color: var(--text-dim); font-size: 12px; margin-right: auto; font-family: var(--font-code); }
+  
+  textarea.code-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #a8ff78;
+    font-family: var(--font-code);
+    font-size: 13px;
+    padding: 16px;
+    resize: vertical;
+    min-height: 160px;
+    outline: none;
+    direction: ltr;
+    text-align: left;
+    line-height: 1.7;
+    tab-size: 4;
+  }
+
+  .code-output {
+    background: #050810;
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    font-family: var(--font-code);
+    font-size: 13px;
+    color: var(--primary);
+    min-height: 60px;
+    white-space: pre-wrap;
+    direction: ltr;
+    text-align: left;
+  }
+  .code-output.error { color: var(--red); }
+
+  /* === BUTTONS === */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: var(--font-ar);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #000;
+  }
+  .btn-primary:hover { box-shadow: var(--glow); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--secondary-dim);
+    border: 1px solid var(--secondary);
+    color: var(--secondary);
+  }
+  .btn-secondary:hover { background: var(--secondary); color: #000; }
+  .btn-accent {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+  .btn-accent:hover { background: var(--accent); color: #fff; }
+  .btn-purple {
+    background: var(--purple-dim);
+    border: 1px solid var(--purple);
+    color: var(--purple);
+  }
+  .btn-purple:hover { background: var(--purple); color: #fff; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* === REGISTER DISPLAY === */
+  .registers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .register-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .register-box.updated {
+    border-color: var(--primary);
+    box-shadow: 0 0 10px var(--primary-dim);
+    animation: pulse-reg 0.5s;
+  }
+  @keyframes pulse-reg {
+    0% { background: var(--primary-dim); }
+    100% { background: var(--bg-dark); }
+  }
+  .reg-name { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; font-family: var(--font-code); font-weight: 600; }
+  .reg-val { font-size: 16px; font-weight: 700; color: var(--primary); font-family: var(--font-code); }
+  .reg-binary { font-size: 9px; color: var(--text-muted); font-family: var(--font-code); margin-top: 2px; word-break: break-all; }
+
+  /* === FLAGS DISPLAY === */
+  .flags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .flag-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    text-align: center;
+    min-width: 50px;
+    transition: all 0.3s;
+  }
+  .flag-box.set {
+    border-color: var(--yellow);
+    background: rgba(251,191,36,0.1);
+    box-shadow: 0 0 10px rgba(251,191,36,0.2);
+  }
+  .flag-name { font-size: 10px; color: var(--text-dim); font-family: var(--font-code); }
+  .flag-val { font-size: 18px; font-weight: 800; color: var(--text-dim); font-family: var(--font-code); }
+  .flag-box.set .flag-val { color: var(--yellow); }
+
+  /* === MEMORY TABLE === */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    font-family: var(--font-code);
+    font-size: 11px;
+    margin: 12px 0;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .mem-cell {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    padding: 4px;
+    text-align: center;
+    border-radius: 3px;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .mem-cell:hover { border-color: var(--secondary); }
+  .mem-cell.active { border-color: var(--primary); background: var(--primary-dim); color: var(--primary); }
+  .mem-cell.written { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .mem-addr { font-size: 9px; color: var(--text-muted); }
+  .mem-val { font-size: 12px; color: var(--text); font-weight: 600; }
+
+  /* === EXPLANATIONS === */
+  .explanation-box {
+    background: rgba(0,255,157,0.05);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .explanation-box .step {
+    display: flex;
+    gap: 10px;
+    margin: 6px 0;
+    align-items: flex-start;
+  }
+  .step-num {
+    background: var(--primary);
+    color: #000;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* === INFO BOXES === */
+  .info-box {
+    border-radius: 8px;
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .info-box.green { background: rgba(0,255,157,0.05); border-color: var(--primary); color: var(--primary); }
+  .info-box.blue { background: rgba(0,191,255,0.05); border-color: var(--secondary); color: var(--secondary); }
+  .info-box.orange { background: rgba(255,107,53,0.05); border-color: var(--accent); color: var(--accent); }
+  .info-box.purple { background: rgba(168,85,247,0.05); border-color: var(--purple); color: var(--purple); }
+  .info-box.yellow { background: rgba(251,191,36,0.05); border-color: var(--yellow); color: var(--yellow); }
+
+  /* === TABS === */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 8px 18px;
+    border: none;
+    background: none;
+    color: var(--text-dim);
+    font-family: var(--font-ar);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* === TABLES === */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: var(--font-code);
+    direction: ltr;
+  }
+  th {
+    background: var(--bg-panel);
+    color: var(--primary);
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  tr:hover td { background: var(--bg-panel); }
+  .td-code { color: var(--yellow); font-weight: 600; }
+  .td-op { color: var(--secondary); }
+  .td-desc { color: var(--text-dim); direction: rtl; text-align: right; font-family: var(--font-ar); }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeIn 0.4s ease; }
+
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 5px var(--primary-dim); }
+    50% { box-shadow: var(--glow); }
+  }
+
+  /* === QUIZ === */
+  .quiz-option {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 6px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+  .quiz-option:hover { border-color: var(--secondary); color: var(--secondary); }
+  .quiz-option.correct { border-color: var(--primary); background: var(--primary-dim); color: var(--primary); }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(239,68,68,0.1); color: var(--red); }
+
+  /* === ADDRESS CALC === */
+  .addr-display {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: var(--font-code);
+    font-size: 14px;
+    direction: ltr;
+    margin: 12px 0;
+  }
+  .addr-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+  }
+  .addr-label { color: var(--text-dim); width: 180px; font-size: 12px; }
+  .addr-val { color: var(--primary); font-size: 18px; font-weight: 700; letter-spacing: 2px; }
+  .addr-sep { color: var(--text-muted); }
+
+  /* === PROGRESS BAR === */
+  .progress-bar {
+    height: 3px;
+    background: var(--bg-panel);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 2px;
+    transition: width 0.5s;
+  }
+
+  /* === CPI CALCULATOR === */
+  .cpi-table-input { width: 100%; }
+  .cpi-table-input th, .cpi-table-input td { padding: 6px 10px; }
+  .num-input {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: var(--font-code);
+    font-size: 13px;
+    width: 80px;
+    text-align: center;
+  }
+  .num-input:focus { outline: none; border-color: var(--primary); }
+
+  .result-display {
+    background: var(--bg-dark);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    margin: 12px 0;
+    box-shadow: var(--glow);
+  }
+  .result-label { font-size: 12px; color: var(--text-dim); }
+  .result-value { font-size: 32px; font-weight: 900; color: var(--primary); font-family: var(--font-code); }
+
+  /* === CHIP DIAGRAM === */
+  .chip-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+  }
+  .chip-box {
+    border: 2px solid var(--primary);
+    border-radius: 4px;
+    padding: 20px 30px;
+    position: relative;
+    box-shadow: var(--glow);
+    background: rgba(0,255,157,0.03);
+    min-width: 200px;
+    text-align: center;
+  }
+  .chip-label {
+    font-family: var(--font-code);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    text-shadow: var(--glow);
+  }
+  .chip-pins {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chip-pins.left { left: -30px; top: 10px; align-items: flex-end; }
+  .chip-pins.right { right: -30px; top: 10px; align-items: flex-start; }
+  .chip-pin {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-family: var(--font-code);
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .pin-line {
+    width: 20px; height: 2px;
+    background: var(--primary);
+    opacity: 0.6;
+  }
+
+  /* === FETCH EXECUTE ANIMATION === */
+  .fetch-execute-viz {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  .fev-box {
+    background: var(--bg-panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    text-align: center;
+    min-width: 100px;
+    position: relative;
+    transition: all 0.4s;
+  }
+  .fev-box.active {
+    border-color: var(--primary);
+    background: var(--primary-dim);
+    box-shadow: var(--glow);
+    transform: scale(1.05);
+  }
+  .fev-box .fev-icon { font-size: 24px; margin-bottom: 4px; }
+  .fev-box .fev-label { font-size: 12px; font-weight: 700; color: var(--text); }
+  .fev-arrow {
+    color: var(--primary);
+    font-size: 20px;
+    padding: 0 6px;
+    opacity: 0.6;
+  }
+
+  /* === INPUT FIELDS === */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0;
+  }
+  .field-group label { font-size: 12px; color: var(--text-dim); font-weight: 600; }
+  .field-input {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: var(--font-code);
+    font-size: 14px;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  .field-input:focus { outline: none; border-color: var(--primary); }
+
+  .fields-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 768px) {
+    .container { padding: 12px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    header { padding: 10px 12px; }
+    .header-nav { display: none; }
+    .memory-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* === TOOLTIP === */
+  [data-tip] { position: relative; cursor: help; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 100%;
+    right: 50%;
+    transform: translateX(50%);
+    background: var(--bg-panel);
+    border: 1px solid var(--primary);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 999;
+    direction: rtl;
+    margin-bottom: 6px;
+  }
+
+  /* Bits display */
+  .bits-row {
+    display: flex;
+    gap: 4px;
+    font-family: var(--font-code);
+    font-size: 14px;
+    direction: ltr;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+  .bit-box {
+    width: 30px; height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim);
+    background: var(--bg-dark);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 700;
+    position: relative;
+  }
+  .bit-box.on { background: var(--primary-dim); border-color: var(--primary); color: var(--primary); }
+  .bit-box:hover { border-color: var(--secondary); }
+  .bit-index { position: absolute; top: -16px; font-size: 8px; color: var(--text-muted); }
+
+  /* Two column layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 700;
+    border: 1px solid currentColor;
+  }
+
+  select.field-input option { background: var(--bg-panel); }
+
+  /* Instruction step display */
+  .instruction-step {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 6px 0;
+    border: 1px solid var(--border);
+    background: var(--bg-dark);
+    transition: all 0.3s;
+  }
+  .instruction-step.highlight {
+    border-color: var(--primary);
+    background: var(--primary-dim);
+  }
+  .is-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .instruction-step.highlight .is-num { background: var(--primary); color: #000; border-color: var(--primary); }
+  .is-content { flex: 1; }
+  .is-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .is-desc { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🖥</div>
+    مختبر 8086
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showPage('home')">🏠 الرئيسية</button>
+    <button class="nav-btn" onclick="showPage('cpu')">⚙️ بنية المعالج</button>
+    <button class="nav-btn" onclick="showPage('registers')">📦 السجلات</button>
+    <button class="nav-btn" onclick="showPage('memory')">💾 الذاكرة</button>
+    <button class="nav-btn" onclick="showPage('instructions')">📋 التعليمات</button>
+    <button class="nav-btn" onclick="showPage('addressing')">🔍 أوضاع العنونة</button>
+    <button class="nav-btn" onclick="showPage('assembly')">💻 لغة التجميع</button>
+    <button class="nav-btn" onclick="showPage('calculator')">🧮 الحاسبات</button>
+  </nav>
+</header>
+
+<div class="container">
+
+<!-- =================== HOME PAGE =================== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-tag">🎓 مرحباً بك في المختبر التفاعلي</div>
+    <h1>تعلّم <span>المعالجات المايكروية</span><br>بالتطبيق العملي</h1>
+    <p>كل مفهوم في الملزمة موجود هنا مع شرح تفاعلي ومحاكاة حقيقية — اضغط، جرّب، وشاهد كيف يعمل المعالج 8086</p>
+  </div>
+
+  <h2 class="section-title">⚡ المواضيع <span>الأساسية</span></h2>
+  <div class="cards-grid">
+    <div class="card" style="--card-color: #00ff9d" onclick="showPage('cpu')">
+      <div class="card-icon" style="background:rgba(0,255,157,0.15)">⚙️</div>
+      <h3>بنية المعالج 8086</h3>
+      <p>تعرف على BIU و EU والفرق بينهما، وكيف يعمل خط الأنابيب Pipeline</p>
+      <div class="card-badge">تفاعلي</div>
+    </div>
+    <div class="card" style="--card-color: #00bfff" onclick="showPage('registers')">
+      <div class="card-icon" style="background:rgba(0,191,255,0.15)">📦</div>
+      <h3>السجلات والأعلام</h3>
+      <p>استعرض كل سجل وما وظيفته، وجرب تغيير قيم الأعلام بنفسك</p>
+      <div class="card-badge">تفاعلي</div>
+    </div>
+    <div class="card" style="--card-color: #a855f7" onclick="showPage('memory')">
+      <div class="card-icon" style="background:rgba(168,85,247,0.15)">💾</div>
+      <h3>الذاكرة والعنونة</h3>
+      <p>احسب العناوين الفيزيائية والمنطقية، وشاهد كيف يتم تقسيم الذاكرة إلى مقاطع</p>
+      <div class="card-badge">حاسبة</div>
+    </div>
+    <div class="card" style="--card-color: #ff6b35" onclick="showPage('instructions')">
+      <div class="card-icon" style="background:rgba(255,107,53,0.15)">📋</div>
+      <h3>مجموعة تعليمات 8086</h3>
+      <p>جرب تعليمات MOV، ADD، SUB، MUL، DIV، الأعلام وكل شيء</p>
+      <div class="card-badge">محاكي</div>
+    </div>
+    <div class="card" style="--card-color: #fbbf24" onclick="showPage('addressing')">
+      <div class="card-icon" style="background:rgba(251,191,36,0.15)">🔍</div>
+      <h3>أوضاع العنونة</h3>
+      <p>الفرق بين Immediate, Register, Direct, Indirect وأكثر من 8 أوضاع مع أمثلة</p>
+      <div class="card-badge">أمثلة</div>
+    </div>
+    <div class="card" style="--card-color: #22c55e" onclick="showPage('assembly')">
+      <div class="card-icon" style="background:rgba(34,197,94,0.15)">💻</div>
+      <h3>لغة التجميع</h3>
+      <p>اكتب برامج Assembly وشاهد تنفيذها خطوة بخطوة مع شرح كل سطر</p>
+      <div class="card-badge">كود مباشر</div>
+    </div>
+    <div class="card" style="--card-color: #ec4899" onclick="showPage('calculator')">
+      <div class="card-icon" style="background:rgba(236,72,153,0.15)">🧮</div>
+      <h3>حاسبات الأداء</h3>
+      <p>احسب CPI و MIPS لأي مجموعة تعليمات، وقارن بين المعالجات</p>
+      <div class="card-badge">CPI/MIPS</div>
+    </div>
+    <div class="card" style="--card-color: #06b6d4" onclick="showPage('fetchexec')">
+      <div class="card-icon" style="background:rgba(6,182,212,0.15)">🔄</div>
+      <h3>دورة Fetch-Execute</h3>
+      <p>شاهد كيف تنفّذ التعليمات خطوة بخطوة: جلب، فك ترميز، تنفيذ</p>
+      <div class="card-badge">أنيميشن</div>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="margin-top:40px">📊 أجيال <span>المعالجات</span></h2>
+  <div class="lab-panel">
+    <div class="lab-body" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>الجيل</th>
+            <th>السنة</th>
+            <th>الحجم</th>
+            <th>مثال</th>
+            <th>المميزات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="td-code">1st</td><td>1971-1972</td><td class="badge" style="color:var(--primary);border-color:var(--primary)">4-bit</td><td>4004</td><td class="td-desc">عمليات أساسية، ذاكرة محدودة</td></tr>
+          <tr><td class="td-code">2nd</td><td>1973</td><td class="badge" style="color:var(--secondary);border-color:var(--secondary)">8-bit</td><td>Intel 8080</td><td class="td-desc">سرعة معالجة أفضل، مجموعة تعليمات محسّنة</td></tr>
+          <tr><td class="td-code">3rd</td><td>1978</td><td class="badge" style="color:var(--yellow);border-color:var(--yellow)">16-bit</td><td>Intel 8086</td><td class="td-desc">وصول ذاكرة محسّن، بدء Pipeline</td></tr>
+          <tr><td class="td-code">4th</td><td>1985-1994</td><td class="badge" style="color:var(--accent);border-color:var(--accent)">32-bit</td><td>Intel 80486</td><td class="td-desc">FPU مدمج، Cache Memory</td></tr>
+          <tr><td class="td-code">5th</td><td>1995-2005</td><td class="badge" style="color:var(--purple);border-color:var(--purple)">64-bit</td><td>Pentium, AMD</td><td class="td-desc">Superscalar، إدارة طاقة متقدمة</td></tr>
+          <tr><td class="td-code">6th</td><td>2006+</td><td class="badge" style="color:#ec4899;border-color:#ec4899">Multi-core</td><td>Core i9, Ryzen</td><td class="td-desc">معالجة متعددة النوى، تسريع AI</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =================== CPU PAGE =================== -->
+<div class="page" id="page-cpu">
+  <h2 class="section-title">⚙️ بنية المعالج <span>8086</span></h2>
+  
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this, 'tab-overview')">نظرة عامة</button>
+    <button class="tab" onclick="switchTab(this, 'tab-biu')">وحدة BIU</button>
+    <button class="tab" onclick="switchTab(this, 'tab-eu')">وحدة EU</button>
+    <button class="tab" onclick="switchTab(this, 'tab-pipeline')">Pipeline</button>
+    <button class="tab" onclick="switchTab(this, 'tab-pins')">الأطراف Pins</button>
+  </div>
+
+  <div class="tab-content active" id="tab-overview">
+    <div class="two-col">
+      <div>
+        <div class="info-box green">
+          <b>🖥️ ما هو المعالج؟</b><br>
+          المعالج هو وحدة المعالجة المركزية (CPU) المبنية على دائرة متكاملة (IC) واحدة. يقرأ تعليمات ثنائية من الذاكرة، ويعالج البيانات وفق تلك التعليمات.
+        </div>
+        <div class="info-box blue" style="margin-top:10px">
+          <b>🔧 مكونات CPU الثلاثة:</b><br>
+          1️⃣ <b>ALU</b> — وحدة الحساب والمنطق<br>
+          2️⃣ <b>CU</b> — وحدة التحكم<br>
+          3️⃣ <b>Registers</b> — السجلات
+        </div>
+        <div class="info-box orange" style="margin-top:10px">
+          <b>🚀 ميزات 8086 الأساسية:</b><br>
+          • معالج 16-bit<br>
+          • ناقل عناوين 20-bit → 1 MB ذاكرة<br>
+          • ناقل بيانات 16-bit<br>
+          • 14 سجل بحجم 16-bit<br>
+          • يدعم Maximum/Minimum mode
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header">
+            <span class="lab-title">🏗️ مخطط بنية 8086</span>
+          </div>
+          <div class="lab-body">
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+              <!-- EU Box -->
+              <div style="border:2px solid var(--accent); border-radius:10px; padding:16px; min-width:140px; background:var(--accent-dim)">
+                <div style="text-align:center; font-size:13px; font-weight:800; color:var(--accent); margin-bottom:12px">Execution Unit (EU)</div>
+                <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; padding:8px; margin:4px 0; font-size:12px; text-align:center; font-family:var(--font-code); color:var(--yellow)">ALU</div>
+                <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; padding:8px; margin:4px 0; font-size:12px; text-align:center; font-family:var(--font-code); color:var(--primary)">AX BX CX DX</div>
+                <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; padding:8px; margin:4px 0; font-size:12px; text-align:center; font-family:var(--font-code); color:var(--secondary)">SP BP SI DI</div>
+                <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; padding:8px; margin:4px 0; font-size:11px; text-align:center; font-family:var(--font-code); color:var(--purple)">FLAGS</div>
+              </div>
+              <!-- Arrow -->
+              <div style="display:flex; align-items:center; font-size:28px; color:var(--primary)">⟺</div>
+              <!-- BIU Box -->
+              <div style="border:2px solid var(--secondary); border-radius:10px; padding:16px; min-width:140px; background:var(--secondary-dim)">
+                <div style="text-align:center; font-size:13px; font-weight:800; color:var(--secondary); margin-bottom:12px">Bus Interface (BIU)</div>
+                <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; padding:8px; margin:4px 0; font-size:12px; text-align:center; font-family:var(--font-code); color:var(--yellow)">CS DS SS ES</div>
+                <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; padding:8px; margin:4px 0; font-size:12px; text-align:center; font-family:var(--font-code); color:var(--primary)">IP</div>
+                <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; padding:8px; margin:4px 0; font-size:11px; text-align:center; font-family:var(--font-code); color:var(--accent)">Instruction Queue<br>[6 bytes]</div>
+                <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; padding:8px; margin:4px 0; font-size:11px; text-align:center; font-family:var(--font-code); color:var(--secondary)">Address Logic</div>
+              </div>
+              <!-- Arrow -->
+              <div style="display:flex; align-items:center; font-size:28px; color:var(--secondary)">⟺</div>
+              <!-- Memory Box -->
+              <div style="border:2px solid var(--border); border-radius:10px; padding:16px; min-width:100px; text-align:center">
+                <div style="font-size:13px; font-weight:700; color:var(--text-dim); margin-bottom:12px">Memory</div>
+                <div style="font-family:var(--font-code); font-size:11px; color:var(--text-muted)">
+                  00000H<br>⋮<br>FFFFFH
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-biu">
+    <div class="info-box blue">
+      <b>🔌 Bus Interface Unit (BIU)</b> — وحدة واجهة الناقل<br><br>
+      تقوم BIU بـ:<br>
+      1. جلب التعليمات من الذاكرة (Fetch) وتخزينها في قائمة الانتظار (6 bytes)<br>
+      2. إرسال عناوين الذاكرة أو I/O<br>
+      3. قراءة/كتابة البيانات من/إلى الذاكرة أو I/O<br>
+      4. حساب العناوين الفيزيائية (Segment × 10H + Offset)
+    </div>
+    <div class="explanation-box" style="margin-top:12px">
+      <b>كيف تعمل BIU مع EU معاً؟</b>
+      <div class="step"><span class="step-num">1</span><span>EU تنفّذ التعليمة الحالية من الـ Queue</span></div>
+      <div class="step"><span class="step-num">2</span><span>BIU تجلب تعليمة جديدة في نفس الوقت من الذاكرة</span></div>
+      <div class="step"><span class="step-num">3</span><span>هذا هو مبدأ Pipeline — التنفيذ والجلب يحدثان معاً!</span></div>
+      <div class="step"><span class="step-num">4</span><span>لما تفرغ الـ Queue من التعليمات، تطلب BIU من الذاكرة مزيداً</span></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-eu">
+    <div class="info-box orange">
+      <b>⚡ Execution Unit (EU)</b> — وحدة التنفيذ<br><br>
+      تتكون من: <b>ALU + الأعلام + السجلات العامة + السجلات المؤقتة</b><br><br>
+      مهامها:<br>
+      1. أخذ التعليمة من أعلى قائمة انتظار BIU<br>
+      2. فك ترميز التعليمة (Decode)<br>
+      3. توليد المعاملات (Operands)<br>
+      4. تنفيذ العملية عبر ALU<br>
+      5. تحديث الأعلام بناءً على النتيجة
+    </div>
+    <div class="two-col" style="margin-top:12px">
+      <div class="info-box green">
+        <b>🔢 ALU يقوم بـ:</b><br>
+        ✅ جمع وطرح وضرب وقسمة<br>
+        ✅ AND, OR, XOR, NOT<br>
+        ✅ إزاحة وتدوير البتات<br>
+        ✅ مقارنة القيم (CMP)
+      </div>
+      <div class="info-box purple">
+        <b>🚩 الأعلام (FLAGS):</b><br>
+        CF - Carry Flag<br>
+        ZF - Zero Flag<br>
+        SF - Sign Flag<br>
+        OF - Overflow Flag<br>
+        PF, AF, TF, IF, DF
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-pipeline">
+    <div class="info-box green">
+      <b>🔄 Pipeline في 8086</b><br>
+      بدلاً من انتظار انتهاء التعليمة ثم جلب التالية، يعمل 8086 بالتوازي:
+    </div>
+    <div id="pipeline-viz" style="margin:20px 0">
+      <div style="font-family:var(--font-code); font-size:12px; direction:ltr; overflow-x:auto">
+        <table style="border-collapse:separate; border-spacing:3px">
+          <tr>
+            <td style="color:var(--text-dim); padding:6px 10px; font-size:11px">Instruction 1</td>
+            <td id="p1f" style="padding:8px 16px; border-radius:4px; background:var(--secondary-dim); border:1px solid var(--secondary); color:var(--secondary); text-align:center">FETCH</td>
+            <td id="p1d" style="padding:8px 16px; border-radius:4px; background:var(--primary-dim); border:1px solid var(--primary); color:var(--primary); text-align:center">DECODE</td>
+            <td id="p1e" style="padding:8px 16px; border-radius:4px; background:var(--accent-dim); border:1px solid var(--accent); color:var(--accent); text-align:center">EXECUTE</td>
+            <td style="padding:8px 16px; border-radius:4px; background:transparent; border:1px solid var(--border); color:var(--text-muted)">—</td>
+            <td style="padding:8px 16px; border-radius:4px; background:transparent; border:1px solid var(--border); color:var(--text-muted)">—</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-dim); padding:6px 10px; font-size:11px">Instruction 2</td>
+            <td style="padding:8px 16px; border-radius:4px; background:transparent; border:1px solid var(--border); color:var(--text-muted)">—</td>
+            <td style="padding:8px 16px; border-radius:4px; background:var(--secondary-dim); border:1px solid var(--secondary); color:var(--secondary); text-align:center">FETCH</td>
+            <td style="padding:8px 16px; border-radius:4px; background:var(--primary-dim); border:1px solid var(--primary); color:var(--primary); text-align:center">DECODE</td>
+            <td style="padding:8px 16px; border-radius:4px; background:var(--accent-dim); border:1px solid var(--accent); color:var(--accent); text-align:center">EXECUTE</td>
+            <td style="padding:8px 16px; border-radius:4px; background:transparent; border:1px solid var(--border); color:var(--text-muted)">—</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text-dim); padding:6px 10px; font-size:11px">Instruction 3</td>
+            <td style="padding:8px 16px; border-radius:4px; background:transparent; border:1px solid var(--border); color:var(--text-muted)">—</td>
+            <td style="padding:8px 16px; border-radius:4px; background:transparent; border:1px solid var(--border); color:var(--text-muted)">—</td>
+            <td style="padding:8px 16px; border-radius:4px; background:var(--secondary-dim); border:1px solid var(--secondary); color:var(--secondary); text-align:center">FETCH</td>
+            <td style="padding:8px 16px; border-radius:4px; background:var(--primary-dim); border:1px solid var(--primary); color:var(--primary); text-align:center">DECODE</td>
+            <td style="padding:8px 16px; border-radius:4px; background:var(--accent-dim); border:1px solid var(--accent); color:var(--accent); text-align:center">EXECUTE</td>
+          </tr>
+        </table>
+      </div>
+      <div class="info-box yellow" style="margin-top:12px">
+        ⏱️ بدون Pipeline: 3 تعليمات × 3 خطوات = 9 دورات ساعة<br>
+        ⚡ مع Pipeline: تنتهي كل التعليمات في 5 دورات فقط!
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-pins">
+    <div class="info-box blue">
+      <b>📌 أطراف 8086 الرئيسية (40 طرف)</b>
+    </div>
+    <div class="two-col" style="margin-top:12px">
+      <div>
+        <div class="explanation-box">
+          <b>أهم الأطراف:</b>
+          <div class="step"><span class="step-num">1</span><span><b>AD0–AD15:</b> ناقل عناوين/بيانات مشترك (16-bit)</span></div>
+          <div class="step"><span class="step-num">2</span><span><b>A16–A19:</b> أطراف العناوين العليا (4-bit إضافية → 20-bit)</span></div>
+          <div class="step"><span class="step-num">3</span><span><b>MN/MX':</b> Pin 33 — High=Minimum Mode, Low=Maximum Mode</span></div>
+          <div class="step"><span class="step-num">4</span><span><b>RD (Pin 32):</b> إشارة القراءة من الذاكرة</span></div>
+          <div class="step"><span class="step-num">5</span><span><b>WR (Pin 29):</b> إشارة الكتابة إلى الذاكرة</span></div>
+          <div class="step"><span class="step-num">6</span><span><b>RESET (Pin 21):</b> إعادة تشغيل المعالج</span></div>
+          <div class="step"><span class="step-num">7</span><span><b>CLK (Pin 19):</b> إشارة الساعة</span></div>
+          <div class="step"><span class="step-num">8</span><span><b>READY (Pin 22):</b> جهاز الإدخال/الإخراج جاهز</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="info-box orange">
+          <b>⚡ Minimum vs Maximum Mode</b><br><br>
+          <b>Minimum Mode (MN/MX' = HIGH)</b><br>
+          يستخدم عندما يكون هناك معالج واحد فقط<br><br>
+          <b>Maximum Mode (MN/MX' = LOW)</b><br>
+          يستخدم في أنظمة متعددة المعالجات (Multiprocessor)
+        </div>
+        <div class="info-box purple" style="margin-top:10px">
+          <b>📐 لماذا 20-bit addresses؟</b><br>
+          لأن السجلات 16-bit فقط → يُضرب عنوان المقطع في 16 (10H) للحصول على 20-bit<br>
+          2²⁰ = 1,048,576 = 1 MB
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== REGISTERS PAGE =================== -->
+<div class="page" id="page-registers">
+  <h2 class="section-title">📦 السجلات <span>والأعلام</span></h2>
+  
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this, 'reg-data')">سجلات البيانات</button>
+    <button class="tab" onclick="switchTab(this, 'reg-pointer')">المؤشرات والفهرس</button>
+    <button class="tab" onclick="switchTab(this, 'reg-segment')">سجلات المقاطع</button>
+    <button class="tab" onclick="switchTab(this, 'reg-flags')">سجل الأعلام</button>
+    <button class="tab" onclick="switchTab(this, 'reg-simulator')">محاكي السجلات</button>
+  </div>
+
+  <div class="tab-content active" id="reg-data">
+    <div class="two-col">
+      <div>
+        <div class="explanation-box">
+          <b>🗃️ السجلات العامة (16-bit كل منها)</b>
+          <div class="step"><span class="step-num">AX</span><span><b>Accumulator:</b> جمع، طرح، ضرب، قسمة، I/O — AH (high byte) + AL (low byte)</span></div>
+          <div class="step"><span class="step-num">BX</span><span><b>Base:</b> يحمل عنوان البيانات في Data Segment — BH + BL</span></div>
+          <div class="step"><span class="step-num">CX</span><span><b>Counter:</b> عداد الحلقات (LOOP)، عداد الإزاحة — CH + CL</span></div>
+          <div class="step"><span class="step-num">DX</span><span><b>Data:</b> رقم المنفذ في I/O، ضرب وقسمة 32-bit — DH + DL</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel" id="reg-viz">
+          <div class="lab-header"><span class="lab-title">📊 عرض مرئي للسجلات</span></div>
+          <div class="lab-body">
+            <div id="reg-display" style="font-family:var(--font-code); direction:ltr">
+              <!-- Generated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Interactive register example -->
+    <div class="lab-panel" style="margin-top:16px">
+      <div class="lab-header"><span class="lab-title">🧪 جرب تقسيم السجل AX</span></div>
+      <div class="lab-body">
+        <div class="fields-row">
+          <div class="field-group">
+            <label>قيمة AX (Hex)</label>
+            <input class="field-input" id="ax-input" placeholder="مثلاً: 1A2B" maxlength="4" oninput="updateRegSplit()">
+          </div>
+        </div>
+        <div id="reg-split-result" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="reg-pointer">
+    <div class="two-col">
+      <div>
+        <div class="explanation-box">
+          <b>🔖 سجلات المؤشر والفهرس</b>
+          <div class="step"><span class="step-num">SP</span><span><b>Stack Pointer:</b> يشير إلى أعلى Stack. يعمل مع SS.</span></div>
+          <div class="step"><span class="step-num">BP</span><span><b>Base Pointer:</b> عنوان القاعدة داخل Stack Segment (SS).</span></div>
+          <div class="step"><span class="step-num">SI</span><span><b>Source Index:</b> عنوان المصدر في عمليات السلاسل النصية.</span></div>
+          <div class="step"><span class="step-num">DI</span><span><b>Destination Index:</b> عنوان الوجهة في عمليات السلاسل.</span></div>
+          <div class="step"><span class="step-num">IP</span><span><b>Instruction Pointer:</b> يحمل عنوان التعليمة التالية دائماً.</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="info-box yellow">
+          <b>⚠️ ملاحظات مهمة:</b><br><br>
+          • [BX], [SI], [DI] تستخدم DS بشكل افتراضي<br>
+          • [BP] تستخدم SS بشكل افتراضي<br>
+          • يمكن تجاوز المقطع الافتراضي:<br>
+          &nbsp;&nbsp;<code>MOV AL, SS:[SI]</code><br>
+          &nbsp;&nbsp;<code>MOV AL, ES:[DI]</code>
+        </div>
+        <div class="info-box orange" style="margin-top:10px">
+          <b>📚 الـ Stack:</b><br>
+          FILO — First In, Last Out<br>
+          PUSH يخزن البيانات، POP يسترجعها<br>
+          SP يتناقص عند PUSH (يكبر العنوان للأسفل)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="reg-segment">
+    <div class="two-col">
+      <div>
+        <div class="explanation-box">
+          <b>🗂️ سجلات المقاطع الأربعة</b>
+          <div class="step"><span class="step-num">CS</span><span><b>Code Segment:</b> يحتوي على عنوان بداية منطقة تعليمات البرنامج. يعمل مع IP.</span></div>
+          <div class="step"><span class="step-num">DS</span><span><b>Data Segment:</b> يحتوي على عنوان بداية منطقة البيانات والمتغيرات.</span></div>
+          <div class="step"><span class="step-num">SS</span><span><b>Stack Segment:</b> يحتوي على عنوان بداية منطقة المكدس (Stack).</span></div>
+          <div class="step"><span class="step-num">ES</span><span><b>Extra Segment:</b> منطقة إضافية للبيانات، تستخدم خاصة مع تعليمات السلاسل (DI).</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🗺️ توزيع الذاكرة</span></div>
+          <div class="lab-body">
+            <div style="direction:ltr; font-family:var(--font-code); font-size:12px">
+              <div style="display:flex; flex-direction:column; gap:3px">
+                <div style="border:1px solid var(--border); padding:6px 10px; border-radius:4px; background:rgba(0,191,255,0.08); color:var(--secondary)">00000H → OS (Operating System)</div>
+                <div style="border:1px solid var(--primary); padding:6px 10px; border-radius:4px; background:var(--primary-dim); color:var(--primary)">01000H → Code Segment (CS) — 64KB</div>
+                <div style="border:1px solid var(--yellow); padding:6px 10px; border-radius:4px; background:rgba(251,191,36,0.08); color:var(--yellow)">→ Data Segment (DS) — 64KB</div>
+                <div style="border:1px solid var(--purple); padding:6px 10px; border-radius:4px; background:var(--purple-dim); color:var(--purple)">→ Stack Segment (SS) — 64KB</div>
+                <div style="border:1px solid var(--accent); padding:6px 10px; border-radius:4px; background:var(--accent-dim); color:var(--accent)">→ Extra Segment (ES) — 64KB</div>
+                <div style="border:1px solid var(--border); padding:6px 10px; border-radius:4px; color:var(--text-muted)">FFFFFH → أقصى عنوان</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="reg-flags">
+    <div class="two-col">
+      <div>
+        <div class="explanation-box">
+          <b>🚩 الأعلام الشرطية (6 أعلام)</b>
+          <div class="step"><span class="step-num">CF</span><span><b>Carry Flag:</b> يُضبط عند وجود حمل/استعارة من البت الأعلى في العمليات الحسابية</span></div>
+          <div class="step"><span class="step-num">AF</span><span><b>Auxiliary CF:</b> حمل من النبلة السفلية (4 bits) — يستخدم مع BCD</span></div>
+          <div class="step"><span class="step-num">PF</span><span><b>Parity Flag:</b> 1 إذا كان عدد الـ 1 في النتيجة زوجياً</span></div>
+          <div class="step"><span class="step-num">ZF</span><span><b>Zero Flag:</b> 1 إذا كانت نتيجة العملية صفراً</span></div>
+          <div class="step"><span class="step-num">SF</span><span><b>Sign Flag:</b> يساوي قيمة MSB — 1 إذا كانت النتيجة سالبة</span></div>
+          <div class="step"><span class="step-num">OF</span><span><b>Overflow Flag:</b> 1 عند تجاوز النتيجة نطاق الأعداد الموقعة</span></div>
+        </div>
+        <div class="explanation-box" style="margin-top:10px">
+          <b>🎛️ أعلام التحكم (3 أعلام)</b>
+          <div class="step"><span class="step-num">TF</span><span><b>Trap Flag:</b> تنفيذ خطوة بخطوة (Single Step) للتنقيح</span></div>
+          <div class="step"><span class="step-num">IF</span><span><b>Interrupt Flag:</b> 1 = السماح بالمقاطعات، 0 = تعطيلها</span></div>
+          <div class="step"><span class="step-num">DF</span><span><b>Direction Flag:</b> 0 = معالجة إلى الأمام، 1 = إلى الخلف</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧪 محاكي الأعلام</span></div>
+          <div class="lab-body">
+            <p style="font-size:12px; color:var(--text-dim); margin-bottom:10px">أدخل قيمتين وشاهد تأثير الجمع على الأعلام:</p>
+            <div class="fields-row">
+              <div class="field-group">
+                <label>القيمة الأولى (Decimal)</label>
+                <input class="field-input" id="flag-a" type="number" value="127" oninput="calcFlags()">
+              </div>
+              <div class="field-group">
+                <label>القيمة الثانية (Decimal)</label>
+                <input class="field-input" id="flag-b" type="number" value="1" oninput="calcFlags()">
+              </div>
+              <div class="field-group">
+                <label>العملية</label>
+                <select class="field-input" id="flag-op" onchange="calcFlags()">
+                  <option value="add">ADD +</option>
+                  <option value="sub">SUB -</option>
+                  <option value="and">AND &</option>
+                  <option value="or">OR |</option>
+                  <option value="xor">XOR ^</option>
+                </select>
+              </div>
+            </div>
+            <div class="flags-row" id="flags-display"></div>
+            <div id="flags-explanation" style="margin-top:8px; font-size:13px; color:var(--text-dim)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="reg-simulator">
+    <div class="info-box blue">اكتب تعليمة MOV أو ADD أو SUB وشاهد تأثيرها على السجلات</div>
+    <div class="code-editor" style="margin-top:12px">
+      <div class="code-editor-header">
+        <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+        <span class="code-editor-title">8086 Register Simulator</span>
+      </div>
+      <textarea class="code-input" id="reg-sim-input" rows="8" placeholder="اكتب التعليمات هنا (واحدة في كل سطر):&#10;MOV AX, 1234H&#10;MOV BX, AX&#10;ADD AX, 0056H&#10;MOV CX, 10&#10;SUB CX, 3"></textarea>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="runRegSim()">▶️ تنفيذ</button>
+      <button class="btn btn-secondary" onclick="resetRegSim()">🔄 إعادة تعيين</button>
+    </div>
+    <div style="margin-top:16px">
+      <div class="section-title" style="font-size:16px">قيم السجلات بعد التنفيذ</div>
+      <div class="registers-grid" id="sim-registers"></div>
+      <div class="section-title" style="font-size:16px; margin-top:12px">الأعلام</div>
+      <div class="flags-row" id="sim-flags"></div>
+      <div id="sim-log" class="code-output" style="margin-top:12px; min-height:80px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MEMORY PAGE =================== -->
+<div class="page" id="page-memory">
+  <h2 class="section-title">💾 الذاكرة <span>والعنونة</span></h2>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this, 'mem-concepts')">مفاهيم الذاكرة</button>
+    <button class="tab" onclick="switchTab(this, 'mem-addr')">حاسبة العناوين</button>
+    <button class="tab" onclick="switchTab(this, 'mem-capacity')">حاسبة السعة</button>
+    <button class="tab" onclick="switchTab(this, 'mem-types')">أنواع الذاكرة</button>
+    <button class="tab" onclick="switchTab(this, 'mem-viz')">عرض الذاكرة</button>
+  </div>
+
+  <div class="tab-content active" id="mem-concepts">
+    <div class="two-col">
+      <div>
+        <div class="explanation-box">
+          <b>💡 مفاهيم أساسية</b>
+          <div class="step"><span class="step-num">1</span><span><b>Bit:</b> أصغر وحدة تخزين (0 أو 1)</span></div>
+          <div class="step"><span class="step-num">2</span><span><b>Byte:</b> 8 بتات — يمثل 256 قيمة مختلفة</span></div>
+          <div class="step"><span class="step-num">3</span><span><b>Word:</b> 2 bytes = 16-bit (في 8086)</span></div>
+          <div class="step"><span class="step-num">4</span><span><b>Double Word:</b> 4 bytes = 32-bit</span></div>
+          <div class="step"><span class="step-num">5</span><span><b>Byte Addressable:</b> كل بايت له عنوان فريد يبدأ من 0</span></div>
+          <div class="step"><span class="step-num">6</span><span><b>Physical Address:</b> 20-bit = 5 أرقام hex = max FFFFFH</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="info-box blue">
+          <b>📏 وحدات الذاكرة:</b><br><br>
+          1 Byte = 8 bits<br>
+          1 KB = 1024 Bytes = 2¹⁰ Bytes<br>
+          1 MB = 1024 KB = 2²⁰ Bytes<br>
+          1 GB = 1024 MB = 2³⁰ Bytes<br>
+          1 TB = 1024 GB = 2⁴⁰ Bytes
+        </div>
+        <div class="info-box green" style="margin-top:10px">
+          <b>🔢 حساب العناوين في 8086:</b><br><br>
+          Physical Address = Segment × 10H + Offset<br><br>
+          مثال: CS = 0100H, IP = 9F2CH<br>
+          PA = 01000H + 9F2CH = <b>0AF2CH</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="mem-addr">
+    <div class="two-col">
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧮 حاسبة العناوين الفيزيائية</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group">
+                <label>نوع المقطع</label>
+                <select class="field-input" id="seg-type" onchange="updateSegRegs()">
+                  <option value="cs-ip">CS + IP (Code)</option>
+                  <option value="ds-bx">DS + BX/SI/DI (Data)</option>
+                  <option value="ss-sp">SS + SP/BP (Stack)</option>
+                  <option value="es">ES + BX/DI (Extra)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label id="seg-label">قيمة CS (Hex)</label>
+                <input class="field-input" id="seg-val" placeholder="مثلاً: 0100" oninput="calcPhysAddr()">
+              </div>
+              <div class="field-group">
+                <label id="off-label">قيمة IP/Offset (Hex)</label>
+                <input class="field-input" id="off-val" placeholder="مثلاً: 9F2C" oninput="calcPhysAddr()">
+              </div>
+            </div>
+            <div id="addr-result" class="addr-display" style="margin-top:12px"></div>
+            <div id="addr-range" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">📚 الفرق بين أنواع العناوين</span></div>
+          <div class="lab-body">
+            <div class="info-box green">
+              <b>Physical Address (PA):</b><br>
+              العنوان الفعلي المكون من 20-bit الذي يُوضع على أطراف المعالج<br>
+              مثال: 0AF2CH
+            </div>
+            <div class="info-box orange" style="margin-top:8px">
+              <b>Logical Address:</b><br>
+              صيغة (Segment:Offset) — يولّده الـ CPU أثناء التنفيذ<br>
+              مثال: 0100:9F2C
+            </div>
+            <div class="info-box purple" style="margin-top:8px">
+              <b>Offset Address:</b><br>
+              المسافة من بداية المقطع إلى الموقع المطلوب<br>
+              مثال: 9F2CH هو Offset داخل Code Segment
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Examples Section -->
+    <div class="lab-panel" style="margin-top:16px">
+      <div class="lab-header"><span class="lab-title">📝 أمثلة تفاعلية من الملزمة</span></div>
+      <div class="lab-body">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px">
+          <button class="btn btn-secondary btn-sm" onclick="loadAddrExample('0100','9F2C','cs-ip')">مثال 1: CS+IP</button>
+          <button class="btn btn-secondary btn-sm" onclick="loadAddrExample('24F6','634A','ds-bx')">مثال 2: DS+SI</button>
+          <button class="btn btn-secondary btn-sm" onclick="loadAddrExample('7FA2','438E','ss-sp')">مثال 3: SS+SP</button>
+        </div>
+        <div id="addr-example-detail" class="explanation-box" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="mem-capacity">
+    <div class="two-col">
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧮 حاسبة سعة الذاكرة</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group">
+                <label>عدد المواقع (Words)</label>
+                <input class="field-input" id="cap-locations" type="number" value="4" oninput="calcCapacity()">
+              </div>
+              <div class="field-group">
+                <label>وحدة المواقع</label>
+                <select class="field-input" id="cap-unit" onchange="calcCapacity()">
+                  <option>K</option>
+                  <option>M</option>
+                  <option>G</option>
+                  <option>—</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>حجم الكلمة (bits)</label>
+                <input class="field-input" id="cap-bits" type="number" value="8" oninput="calcCapacity()">
+              </div>
+            </div>
+            <div id="cap-result" style="margin-top:12px"></div>
+          </div>
+        </div>
+        <div class="lab-panel" style="margin-top:12px">
+          <div class="lab-header"><span class="lab-title">🔄 محوّل الوحدات</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group">
+                <label>القيمة</label>
+                <input class="field-input" id="conv-val" type="number" value="2" oninput="convertMemory()">
+              </div>
+              <div class="field-group">
+                <label>من</label>
+                <select class="field-input" id="conv-from" onchange="convertMemory()">
+                  <option value="bit">Bit</option>
+                  <option value="byte">Byte</option>
+                  <option value="kb">KB</option>
+                  <option value="mb" selected>MB</option>
+                  <option value="gb">GB</option>
+                  <option value="tb">TB</option>
+                </select>
+              </div>
+            </div>
+            <div id="conv-result" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">📝 أمثلة شرائح الذاكرة</span></div>
+          <div class="lab-body">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px">
+              <button class="btn btn-sm btn-secondary" onclick="loadChipExample('2K','8')">2K×8</button>
+              <button class="btn btn-sm btn-secondary" onclick="loadChipExample('2K','16')">2K×16</button>
+              <button class="btn btn-sm btn-secondary" onclick="loadChipExample('4K','8')">4K×8</button>
+              <button class="btn btn-sm btn-secondary" onclick="loadChipExample('4K','16')">4K×16</button>
+            </div>
+            <div id="chip-result"></div>
+            <div class="info-box yellow" style="margin-top:12px">
+              <b>🔗 حساب عدد أطراف العناوين:</b><br>
+              إذا كان لديك N موقع: n = log₂(N)<br>
+              4K = 4096 = 2¹² → نحتاج 12 طرف عنوان
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="mem-types">
+    <div class="two-col">
+      <div>
+        <div class="explanation-box">
+          <b>📀 RAM — Random Access Memory</b>
+          <div class="step"><span class="step-num">✅</span><span>ذاكرة مؤقتة (Volatile) — تُمحى عند انقطاع الكهرباء</span></div>
+          <div class="step"><span class="step-num">✅</span><span>أسرع نوع من الذاكرة</span></div>
+          <div class="step"><span class="step-num">S</span><span><b>SRAM (Static):</b> أسرع، أغلى، تستخدم في Cache</span></div>
+          <div class="step"><span class="step-num">D</span><span><b>DRAM (Dynamic):</b> أبطأ، أرخص، تستخدم في RAM الرئيسية</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="explanation-box">
+          <b>💿 ROM — Read Only Memory</b>
+          <div class="step"><span class="step-num">✅</span><span>ذاكرة دائمة (Non-Volatile) — لا تُمحى</span></div>
+          <div class="step"><span class="step-num">✅</span><span>تحتوي على برنامج BIOS لتشغيل الحاسوب</span></div>
+          <div class="step"><span class="step-num">P</span><span><b>PROM:</b> قابلة للبرمجة مرة واحدة</span></div>
+          <div class="step"><span class="step-num">E</span><span><b>EPROM:</b> قابلة للمسح بالأشعة فوق البنفسجية</span></div>
+          <div class="step"><span class="step-num">EE</span><span><b>EEPROM:</b> قابلة للمسح كهربائياً</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="mem-viz">
+    <div class="lab-panel">
+      <div class="lab-header">
+        <span class="lab-title">🗺️ عارض الذاكرة</span>
+        <div style="display:flex; gap:8px">
+          <button class="btn btn-sm btn-primary" onclick="writeToMemory()">كتابة</button>
+          <button class="btn btn-sm btn-secondary" onclick="readFromMemory()">قراءة</button>
+          <button class="btn btn-sm btn-accent" onclick="clearMemory()">مسح</button>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="fields-row">
+          <div class="field-group">
+            <label>العنوان (Hex)</label>
+            <input class="field-input" id="mem-addr-input" placeholder="0000" maxlength="4">
+          </div>
+          <div class="field-group">
+            <label>القيمة (Hex)</label>
+            <input class="field-input" id="mem-val-input" placeholder="FF" maxlength="2">
+          </div>
+        </div>
+        <div class="memory-grid" id="memory-display"></div>
+        <div id="mem-op-log" class="code-output" style="margin-top:8px; min-height:40px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== INSTRUCTIONS PAGE =================== -->
+<div class="page" id="page-instructions">
+  <h2 class="section-title">📋 مجموعة تعليمات <span>8086</span></h2>
+  
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this, 'inst-ref')">مرجع التعليمات</button>
+    <button class="tab" onclick="switchTab(this, 'inst-mov')">MOV / XCHG</button>
+    <button class="tab" onclick="switchTab(this, 'inst-arith')">الحساب</button>
+    <button class="tab" onclick="switchTab(this, 'inst-logic')">المنطق والإزاحة</button>
+    <button class="tab" onclick="switchTab(this, 'inst-jump')">القفز والفروع</button>
+    <button class="tab" onclick="switchTab(this, 'inst-sim')">محاكي التعليمات</button>
+  </div>
+
+  <div class="tab-content active" id="inst-ref">
+    <div class="two-col">
+      <div>
+        <h3 style="font-size:15px; color:var(--primary); margin-bottom:12px">📦 تعليمات نقل البيانات</h3>
+        <div style="overflow-x:auto">
+        <table><thead><tr><th>مnemonic</th><th>المعنى</th><th>العملية</th></tr></thead><tbody>
+          <tr><td class="td-code">MOV D, S</td><td class="td-desc">نقل البيانات</td><td class="td-op">(S) → (D)</td></tr>
+          <tr><td class="td-code">XCHG D, S</td><td class="td-desc">تبادل</td><td class="td-op">(D) ↔ (S)</td></tr>
+          <tr><td class="td-code">PUSH S</td><td class="td-desc">دفع إلى Stack</td><td class="td-op">(S) → Stack</td></tr>
+          <tr><td class="td-code">POP D</td><td class="td-desc">سحب من Stack</td><td class="td-op">Stack → (D)</td></tr>
+          <tr><td class="td-code">IN AL, port</td><td class="td-desc">قراءة من I/O</td><td class="td-op">Port → AL</td></tr>
+          <tr><td class="td-code">OUT port, AL</td><td class="td-desc">كتابة إلى I/O</td><td class="td-op">AL → Port</td></tr>
+        </tbody></table>
+        </div>
+
+        <h3 style="font-size:15px; color:var(--yellow); margin: 16px 0 12px">🔢 تعليمات الحساب</h3>
+        <div style="overflow-x:auto">
+        <table><thead><tr><th>Mnemonic</th><th>المعنى</th><th>الأعلام</th></tr></thead><tbody>
+          <tr><td class="td-code">ADD D, S</td><td class="td-desc">جمع</td><td class="td-op">O,S,Z,A,P,C</td></tr>
+          <tr><td class="td-code">ADC D, S</td><td class="td-desc">جمع مع حمل</td><td class="td-op">O,S,Z,A,P,C</td></tr>
+          <tr><td class="td-code">SUB D, S</td><td class="td-desc">طرح</td><td class="td-op">O,S,Z,A,P,C</td></tr>
+          <tr><td class="td-code">SBB D, S</td><td class="td-desc">طرح مع استعارة</td><td class="td-op">O,S,Z,A,P,C</td></tr>
+          <tr><td class="td-code">INC D</td><td class="td-desc">زيادة 1</td><td class="td-op">O,S,Z,A,P</td></tr>
+          <tr><td class="td-code">DEC D</td><td class="td-desc">نقصان 1</td><td class="td-op">O,S,Z,A,P</td></tr>
+          <tr><td class="td-code">MUL S</td><td class="td-desc">ضرب (unsigned)</td><td class="td-op">—</td></tr>
+          <tr><td class="td-code">IMUL S</td><td class="td-desc">ضرب (signed)</td><td class="td-op">—</td></tr>
+          <tr><td class="td-code">DIV S</td><td class="td-desc">قسمة (unsigned)</td><td class="td-op">—</td></tr>
+          <tr><td class="td-code">IDIV S</td><td class="td-desc">قسمة (signed)</td><td class="td-op">—</td></tr>
+          <tr><td class="td-code">NEG D</td><td class="td-desc">نفي</td><td class="td-op">O,S,Z,A,P,C</td></tr>
+          <tr><td class="td-code">CMP D, S</td><td class="td-desc">مقارنة</td><td class="td-op">O,S,Z,A,P,C</td></tr>
+        </tbody></table>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size:15px; color:var(--secondary); margin-bottom:12px">🔲 تعليمات المنطق والإزاحة</h3>
+        <div style="overflow-x:auto">
+        <table><thead><tr><th>Mnemonic</th><th>المعنى</th><th>الأعلام</th></tr></thead><tbody>
+          <tr><td class="td-code">AND D, S</td><td class="td-desc">AND منطقي</td><td class="td-op">O,S,Z,P,C</td></tr>
+          <tr><td class="td-code">OR D, S</td><td class="td-desc">OR منطقي</td><td class="td-op">O,S,Z,P,C</td></tr>
+          <tr><td class="td-code">XOR D, S</td><td class="td-desc">XOR منطقي</td><td class="td-op">O,S,Z,P,C</td></tr>
+          <tr><td class="td-code">NOT D</td><td class="td-desc">NOT منطقي</td><td class="td-op">—</td></tr>
+          <tr><td class="td-code">TEST D, S</td><td class="td-desc">اختبار بتات</td><td class="td-op">O,S,Z,P,C</td></tr>
+          <tr><td class="td-code">SHL/SAL D, n</td><td class="td-desc">إزاحة يسار</td><td class="td-op">C,P,S,Z</td></tr>
+          <tr><td class="td-code">SHR D, n</td><td class="td-desc">إزاحة يمين</td><td class="td-op">C,P,S,Z</td></tr>
+          <tr><td class="td-code">SAR D, n</td><td class="td-desc">إزاحة حسابية يمين</td><td class="td-op">C,P,S,Z</td></tr>
+          <tr><td class="td-code">ROL D, n</td><td class="td-desc">دوران يسار</td><td class="td-op">C</td></tr>
+          <tr><td class="td-code">ROR D, n</td><td class="td-desc">دوران يمين</td><td class="td-op">C</td></tr>
+        </tbody></table>
+        </div>
+        
+        <h3 style="font-size:15px; color:var(--accent); margin: 16px 0 12px">⤴️ تعليمات القفز</h3>
+        <div style="overflow-x:auto">
+        <table><thead><tr><th>Mnemonic</th><th>الشرط</th></tr></thead><tbody>
+          <tr><td class="td-code">JMP label</td><td class="td-desc">قفز دائماً</td></tr>
+          <tr><td class="td-code">JE/JZ</td><td class="td-desc">ZF = 1 (متساويان)</td></tr>
+          <tr><td class="td-code">JNE/JNZ</td><td class="td-desc">ZF = 0 (غير متساويان)</td></tr>
+          <tr><td class="td-code">JG/JNLE</td><td class="td-desc">أكبر من (signed)</td></tr>
+          <tr><td class="td-code">JL/JNGE</td><td class="td-desc">أصغر من (signed)</td></tr>
+          <tr><td class="td-code">JC</td><td class="td-desc">CF = 1</td></tr>
+          <tr><td class="td-code">LOOP label</td><td class="td-desc">حلقة حتى CX = 0</td></tr>
+          <tr><td class="td-code">CALL proc</td><td class="td-desc">استدعاء إجراء</td></tr>
+          <tr><td class="td-code">RET</td><td class="td-desc">العودة من إجراء</td></tr>
+        </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="inst-mov">
+    <div class="two-col">
+      <div>
+        <div class="explanation-box">
+          <b>📦 تعليمة MOV</b>
+          <div class="step"><span class="step-num">✓</span><span>MOV D, S — تنسخ محتوى S إلى D (لا تُغيّر S)</span></div>
+          <div class="step"><span class="step-num">✓</span><span>لا تؤثر على أي علم (Flags)</span></div>
+          <div class="step"><span class="step-num">✓</span><span>يجب أن يكون المصدر والوجهة بنفس الحجم</span></div>
+          <div class="step"><span class="step-num">✗</span><span>لا يمكن نقل من ذاكرة إلى ذاكرة مباشرة</span></div>
+          <div class="step"><span class="step-num">✗</span><span>لا يمكن استخدام CS كـ Destination</span></div>
+        </div>
+        <div class="info-box blue" style="margin-top:10px">
+          <b>أمثلة صحيحة:</b><br>
+          <code>MOV AX, BX</code> — سجل ← سجل ✅<br>
+          <code>MOV AL, 74H</code> — فوري ← سجل ✅<br>
+          <code>MOV [BX], CX</code> — سجل ← ذاكرة ✅<br>
+          <code>MOV DS, AX</code> — سجل → سجل مقطع ✅
+        </div>
+        <div class="info-box orange" style="margin-top:10px">
+          <b>أمثلة خاطئة:</b><br>
+          <code>MOV [1000H], [2000H]</code> ❌ ذاكرة→ذاكرة<br>
+          <code>MOV AX, AL</code> ❌ أحجام مختلفة<br>
+          <code>MOV CS, AX</code> ❌ CS للقراءة فقط
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧪 جرّب تعليمة MOV</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group">
+                <label>الوجهة (D)</label>
+                <select class="field-input" id="mov-dest">
+                  <option>AX</option><option>BX</option><option>CX</option><option>DX</option>
+                  <option>AL</option><option>AH</option><option>BL</option><option>BH</option>
+                  <option>CL</option><option>CH</option><option>DL</option><option>DH</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>المصدر (S)</label>
+                <input class="field-input" id="mov-src" placeholder="مثلاً: 1234H أو AX">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="executeMOV()">تنفيذ MOV</button>
+            <div id="mov-result" style="margin-top:12px"></div>
+            <div class="registers-grid" id="mov-reg-display" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="inst-arith">
+    <div class="two-col">
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🔢 محاكي العمليات الحسابية</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group">
+                <label>العملية</label>
+                <select class="field-input" id="arith-op">
+                  <option value="ADD">ADD</option>
+                  <option value="SUB">SUB</option>
+                  <option value="MUL">MUL (AL×S)</option>
+                  <option value="DIV">DIV (AX÷S)</option>
+                  <option value="INC">INC</option>
+                  <option value="DEC">DEC</option>
+                  <option value="NEG">NEG</option>
+                  <option value="CMP">CMP</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>السجل / القيمة الأولى</label>
+                <input class="field-input" id="arith-a" placeholder="مثلاً: 100" type="number" value="100">
+              </div>
+              <div class="field-group" id="arith-b-group">
+                <label>القيمة الثانية</label>
+                <input class="field-input" id="arith-b" placeholder="مثلاً: 50" type="number" value="50">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="executeArith()">▶️ تنفيذ</button>
+            <div id="arith-result" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="explanation-box">
+          <b>✖️ كيف تعمل MUL/DIV؟</b><br><br>
+          <b>MUL S (8-bit):</b> AL × S → AX<br>
+          <b>MUL S (16-bit):</b> AX × S → DX:AX<br><br>
+          <b>DIV S (8-bit):</b> AX ÷ S → AL (خارج), AH (باقي)<br>
+          <b>DIV S (16-bit):</b> DX:AX ÷ S → AX (خارج), DX (باقي)
+        </div>
+        <div class="info-box yellow" style="margin-top:10px">
+          <b>⚠️ مثال ضرب موقّع (IMUL):</b><br>
+          AL = 85H = -123 (signed)<br>
+          BL = 35H = +53<br>
+          IMUL BL: AL×BL → AX<br>
+          نتيجة: -123 × 53 = -6519 → E689H
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="inst-logic">
+    <div class="two-col">
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🔲 محاكي عمليات البتات</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group">
+                <label>القيمة (Hex)</label>
+                <input class="field-input" id="bit-val" placeholder="مثلاً: A5" value="A5" maxlength="4" oninput="updateBitViz()">
+              </div>
+              <div class="field-group">
+                <label>العملية</label>
+                <select class="field-input" id="bit-op" onchange="updateBitViz()">
+                  <option value="AND">AND</option>
+                  <option value="OR">OR</option>
+                  <option value="XOR">XOR</option>
+                  <option value="NOT">NOT</option>
+                  <option value="SHL">SHL (إزاحة يسار)</option>
+                  <option value="SHR">SHR (إزاحة يمين)</option>
+                  <option value="SAR">SAR (إزاحة حسابية)</option>
+                  <option value="ROL">ROL (دوران يسار)</option>
+                  <option value="ROR">ROR (دوران يمين)</option>
+                </select>
+              </div>
+              <div class="field-group" id="bit-operand2-group">
+                <label>المعامل 2 (Hex)</label>
+                <input class="field-input" id="bit-val2" placeholder="مثلاً: 0F" value="0F" maxlength="4" oninput="updateBitViz()">
+              </div>
+              <div class="field-group" id="bit-shift-group" style="display:none">
+                <label>عدد مرات الإزاحة</label>
+                <input class="field-input" id="bit-shift-n" type="number" value="1" min="1" max="8" oninput="updateBitViz()">
+              </div>
+            </div>
+            <div id="bit-result" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="explanation-box">
+          <b>🎯 استخدامات عملية:</b>
+          <div class="step"><span class="step-num">AND</span><span><b>Masking:</b> تصفير بتات محددة<br><code>AND AL, 0FH</code> ← يحتفظ بالنبلة السفلية فقط</span></div>
+          <div class="step"><span class="step-num">OR</span><span><b>Setting bits:</b> ضبط بتات<br><code>OR AL, 80H</code> ← يضبط البت 7</span></div>
+          <div class="step"><span class="step-num">XOR</span><span><b>Toggling:</b> قلب بتات<br><code>XOR DX, DX</code> ← تصفير DX بدون MOV</span></div>
+          <div class="step"><span class="step-num">SHL</span><span><b>الضرب بـ 2:</b> كل إزاحة يسار = ضرب في 2<br><code>SHL AX, 1</code> ← AX × 2</span></div>
+          <div class="step"><span class="step-num">SHR</span><span><b>القسمة على 2:</b> كل إزاحة يمين = قسمة على 2<br><code>SHR AX, 2</code> ← AX ÷ 4</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="inst-jump">
+    <div class="two-col">
+      <div>
+        <div class="explanation-box">
+          <b>⤴️ الفرق بين أنواع القفز</b>
+          <div class="step"><span class="step-num">JMP</span><span><b>Unconditional:</b> قفز دائماً بغض النظر عن الأعلام</span></div>
+          <div class="step"><span class="step-num">JCC</span><span><b>Conditional:</b> يقفز فقط إذا تحقق الشرط (تفحص الأعلام)</span></div>
+          <div class="step"><span class="step-num">LOOP</span><span><b>Loop:</b> يُنقص CX ويقفز إذا CX ≠ 0</span></div>
+          <div class="step"><span class="step-num">CALL</span><span><b>Subroutine:</b> يحفظ عنوان العودة في Stack ثم يقفز</span></div>
+        </div>
+        <div class="info-box orange" style="margin-top:10px">
+          <b>📏 أنواع الـ JMP:</b><br>
+          <b>Short Jump:</b> ±128 bytes (8-bit displacement)<br>
+          <b>Near Jump:</b> داخل نفس Code Segment (16-bit)<br>
+          <b>Far Jump:</b> إلى Code Segment مختلف (CS:IP جديد)
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧪 محاكي القفز الشرطي</span></div>
+          <div class="lab-body">
+            <p style="font-size:12px; color:var(--text-dim); margin-bottom:10px">قارن قيمتين وشاهد أي تعليمات القفز ستنفذ:</p>
+            <div class="fields-row">
+              <div class="field-group">
+                <label>القيمة A</label>
+                <input class="field-input" id="cmp-a" type="number" value="10">
+              </div>
+              <div class="field-group">
+                <label>القيمة B</label>
+                <input class="field-input" id="cmp-b" type="number" value="5">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="simulateCMP()">CMP A, B</button>
+            <div id="cmp-result" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="inst-sim">
+    <div class="lab-panel">
+      <div class="lab-header">
+        <span class="lab-title">💻 محاكي التعليمات الكامل</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm btn-secondary" onclick="loadExample('basic')">مثال أساسي</button>
+          <button class="btn btn-sm btn-secondary" onclick="loadExample('loop')">حلقة LOOP</button>
+          <button class="btn btn-sm btn-secondary" onclick="loadExample('arith')">حسابات</button>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="code-editor">
+          <div class="code-editor-header">
+            <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+            <span class="code-editor-title">8086 Instruction Simulator</span>
+          </div>
+          <textarea class="code-input" id="inst-sim-code" rows="12"></textarea>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="runInstSim()">▶️ تنفيذ الكل</button>
+          <button class="btn btn-secondary" onclick="stepInstSim()">⏭️ خطوة بخطوة</button>
+          <button class="btn btn-accent" onclick="resetInstSim()">🔄 إعادة</button>
+        </div>
+        <div class="two-col" style="margin-top:16px">
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:8px">📦 السجلات</div>
+            <div class="registers-grid" id="inst-regs"></div>
+          </div>
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--yellow); margin-bottom:8px">🚩 الأعلام</div>
+            <div class="flags-row" id="inst-flags"></div>
+          </div>
+        </div>
+        <div id="inst-sim-log" class="code-output" style="margin-top:12px; min-height:100px; max-height:200px; overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== ADDRESSING PAGE =================== -->
+<div class="page" id="page-addressing">
+  <h2 class="section-title">🔍 أوضاع <span>العنونة</span></h2>
+  
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'addr-imm')">Immediate</button>
+    <button class="tab" onclick="switchTab(this,'addr-reg')">Register</button>
+    <button class="tab" onclick="switchTab(this,'addr-direct')">Direct</button>
+    <button class="tab" onclick="switchTab(this,'addr-indir')">Indirect</button>
+    <button class="tab" onclick="switchTab(this,'addr-based')">Based</button>
+    <button class="tab" onclick="switchTab(this,'addr-indexed')">Indexed</button>
+    <button class="tab" onclick="switchTab(this,'addr-bi')">Based+Indexed</button>
+    <button class="tab" onclick="switchTab(this,'addr-ea')">حاسبة EA</button>
+  </div>
+
+  <div class="tab-content active" id="addr-imm">
+    <div class="two-col">
+      <div>
+        <div class="info-box green"><b>1️⃣ Immediate Addressing</b><br>المعامل جزء من التعليمة نفسها</div>
+        <div class="explanation-box" style="margin-top:10px">
+          البيانات مضمّنة مباشرة في التعليمة:<br>
+          <code style="color:var(--yellow)">MOV AL, 20</code> ← عدد عشري<br>
+          <code style="color:var(--yellow)">MOV AX, 44H</code> ← hex (أضف H)<br>
+          <code style="color:var(--yellow)">MOV AL, 'A'</code> ← ASCII<br>
+          <code style="color:var(--yellow)">MOV CL, 11001110B</code> ← ثنائي<br><br>
+          ⚠️ إذا بدأت hex برحرف: <code>MOV AL, 0F2H</code> (أضف 0 في البداية)
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧪 جرّب</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group"><label>السجل</label>
+                <select class="field-input" id="imm-reg"><option>AL</option><option>AX</option><option>BL</option><option>CL</option></select>
+              </div>
+              <div class="field-group"><label>القيمة</label>
+                <input class="field-input" id="imm-val" placeholder="20 أو 20H أو 'A'">
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="testAddressing('imm')">تنفيذ</button>
+            <div id="imm-result" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="addr-reg">
+    <div class="two-col">
+      <div>
+        <div class="info-box blue"><b>2️⃣ Register Addressing</b><br>المعامل في سجل داخل CPU</div>
+        <div class="explanation-box" style="margin-top:10px">
+          لا حاجة لحساب عنوان لأن المعامل في السجل مباشرة<br><br>
+          <code style="color:var(--yellow)">MOV AX, BX</code> ← BX → AX<br>
+          <code style="color:var(--yellow)">ADD CX, DX</code> ← CX + DX → CX<br>
+          <code style="color:var(--yellow)">MOV DS, AX</code> ← AX → DS<br><br>
+          <b>⚠️ قواعد مهمة:</b><br>
+          • نفس الحجم لكلا المعاملين<br>
+          • لا يمكن نقل بين سجلي مقاطع مباشرة<br>
+          • CS لا يُستخدم كـ Destination
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧪 جرّب</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group"><label>المصدر</label>
+                <select class="field-input" id="reg-src-reg"><option>AX</option><option>BX</option><option>CX</option><option>DX</option></select>
+              </div>
+              <div class="field-group"><label>قيمة المصدر</label>
+                <input class="field-input" id="reg-src-val" type="number" value="5678">
+              </div>
+              <div class="field-group"><label>الوجهة</label>
+                <select class="field-input" id="reg-dst-reg"><option>BX</option><option>AX</option><option>CX</option><option>DX</option></select>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="testAddressing('reg')">MOV Dst, Src</button>
+            <div id="reg-addr-result" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="addr-direct">
+    <div class="info-box orange"><b>3️⃣ Direct Addressing</b><br>عنوان الذاكرة موجود مباشرة في التعليمة</div>
+    <div class="two-col" style="margin-top:12px">
+      <div>
+        <div class="explanation-box">
+          <code style="color:var(--yellow)">MOV AX, [1234H]</code> — ينقل محتوى موقع 1234H في DS إلى AX<br><br>
+          PA = DS × 10H + 1234H<br><br>
+          <b>مثال:</b> إذا DS = 0200H:<br>
+          PA = 02000H + 1234H = 03234H
+        </div>
+      </div>
+      <div>
+        <div class="explanation-box">
+          <b>Direct vs Displacement:</b><br>
+          <code style="color:var(--yellow)">MOV AX, [1234H]</code> ← Direct: 1234H هو العنوان<br>
+          <code style="color:var(--yellow)">MOV BX, [DI + 10H]</code> ← Displacement: DI + 10H<br><br>
+          <b>تجاوز المقطع:</b><br>
+          <code style="color:var(--yellow)">MOV BX, ES:[DI + 10H]</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="addr-indir">
+    <div class="info-box purple"><b>4️⃣ Register Indirect</b><br>عنوان الذاكرة موجود في سجل (BX, BP, SI, DI)</div>
+    <div class="two-col" style="margin-top:12px">
+      <div>
+        <div class="explanation-box">
+          <b>مثال:</b><br>
+          <code style="color:var(--yellow)">MOV SI, 1234H</code><br>
+          <code style="color:var(--yellow)">MOV AL, [SI]</code><br><br>
+          إذا DS = 0200H, SI = 1234H:<br>
+          PA = 02000H + 1234H = 03234H<br>
+          الـ AL يأخذ محتوى موقع 03234H<br><br>
+          <b>قواعد المقطع الافتراضي:</b><br>
+          [BX], [SI], [DI] → DS<br>
+          [BP] → SS
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧪 محاكي Indirect</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group"><label>قيمة DS (Hex)</label>
+                <input class="field-input" id="ind-ds" value="0200" maxlength="4">
+              </div>
+              <div class="field-group"><label>قيمة SI (Hex)</label>
+                <input class="field-input" id="ind-si" value="1234" maxlength="4">
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="calcIndirect()">احسب العنوان الفيزيائي</button>
+            <div id="ind-result" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="addr-based">
+    <div class="info-box yellow"><b>5️⃣ Based Addressing</b><br>العنوان = BX أو BP + إزاحة (displacement)</div>
+    <div class="explanation-box" style="margin-top:12px">
+      <code style="color:var(--yellow)">MOV DX, [BX+4]</code><br>
+      <code style="color:var(--yellow)">MOV AX, [BP+7]</code><br>
+      <code style="color:var(--yellow)">MOV AX, 7[BX]</code> ← نفس السابق<br><br>
+      <b>استخدام:</b> للوصول إلى عناصر بنية البيانات (Struct) أو جدول بيانات
+    </div>
+  </div>
+
+  <div class="tab-content" id="addr-indexed">
+    <div class="info-box blue"><b>6️⃣ Indexed Addressing</b><br>العنوان = SI أو DI + إزاحة</div>
+    <div class="explanation-box" style="margin-top:12px">
+      <code style="color:var(--yellow)">MOV AL, [DI+16]</code><br>
+      <code style="color:var(--yellow)">MOV BX, [SI+16]</code><br><br>
+      <b>استخدام:</b> للوصول إلى عناصر المصفوفة أحادية البعد (1D Array)<br><br>
+      مثال: ARR DB 10, 20, 30, 40<br>
+      للوصول للعنصر الثالث: <code>MOV AL, [SI+2]</code> (إذا SI يشير لبداية ARR)
+    </div>
+  </div>
+
+  <div class="tab-content" id="addr-bi">
+    <div class="info-box green"><b>7️⃣ Based-Indexed Addressing</b><br>EA = BX/BP + SI/DI [+ displacement]</div>
+    <div class="two-col" style="margin-top:12px">
+      <div>
+        <div class="explanation-box">
+          <code style="color:var(--yellow)">MOV AX, [BX+SI]</code><br>
+          <code style="color:var(--yellow)">MOV CX, [BX+DI+08]</code><br><br>
+          <b>للمصفوفات ثنائية البعد (2D Array)</b><br>
+          BX = عنوان بداية الصف<br>
+          SI = رقم العمود<br><br>
+          ⚠️ <b>لا يجوز:</b><br>
+          <code style="color:var(--red)">MOV AX, [BX+BP]</code> ← خطأ!<br>
+          <code style="color:var(--red)">MOV AX, [SI+DI]</code> ← خطأ!
+        </div>
+      </div>
+      <div>
+        <div class="info-box orange">
+          <b>الصيغ المقبولة:</b><br><br>
+          Base register: BX أو BP<br>
+          Index register: SI أو DI<br><br>
+          <b>جائز:</b><br>
+          ✅ BX + SI<br>
+          ✅ BX + DI<br>
+          ✅ BP + SI<br>
+          ✅ BP + DI<br>
+          ✅ + displacement اختياري
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="addr-ea">
+    <div class="lab-panel">
+      <div class="lab-header"><span class="lab-title">🧮 حاسبة Effective Address (EA)</span></div>
+      <div class="lab-body">
+        <p style="font-size:13px; color:var(--text-dim); margin-bottom:12px">EA = [Base] + [Index] + [Displacement]</p>
+        <div class="fields-row">
+          <div class="field-group">
+            <label>DS (Hex)</label>
+            <input class="field-input" id="ea-ds" placeholder="0200" value="0200">
+          </div>
+          <div class="field-group">
+            <label>Base (BX/BP) Hex</label>
+            <input class="field-input" id="ea-base" placeholder="0100" value="0100">
+          </div>
+          <div class="field-group">
+            <label>Index (SI/DI) Hex</label>
+            <input class="field-input" id="ea-index" placeholder="0010" value="0010">
+          </div>
+          <div class="field-group">
+            <label>Displacement Hex</label>
+            <input class="field-input" id="ea-disp" placeholder="0004" value="0004">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="calcEA()">احسب العنوان</button>
+        <div id="ea-result" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== ASSEMBLY PAGE =================== -->
+<div class="page" id="page-assembly">
+  <h2 class="section-title">💻 لغة <span>التجميع</span></h2>
+  
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'asm-intro')">مقدمة</button>
+    <button class="tab" onclick="switchTab(this,'asm-structure')">هيكل البرنامج</button>
+    <button class="tab" onclick="switchTab(this,'asm-editor')">محرر + محاكي</button>
+    <button class="tab" onclick="switchTab(this,'asm-examples')">أمثلة جاهزة</button>
+  </div>
+
+  <div class="tab-content active" id="asm-intro">
+    <div class="two-col">
+      <div>
+        <div class="info-box green">
+          <b>🤔 لماذا نتعلم Assembly؟</b><br><br>
+          1️⃣ فهم كيفية عمل المعالج والذاكرة<br>
+          2️⃣ برامج أسرع وأصغر حجماً<br>
+          3️⃣ التفاعل المباشر مع الأجهزة<br>
+          4️⃣ لا قيود — الحرية الكاملة في التحكم<br>
+          5️⃣ Assembly أصغر بـ 30% من لغة عالية المستوى
+        </div>
+        <div class="explanation-box" style="margin-top:12px">
+          <b>🔄 مسار تطوير البرنامج:</b>
+          <div class="step"><span class="step-num">1</span><span><b>Editor:</b> كتابة الكود المصدري (.asm)</span></div>
+          <div class="step"><span class="step-num">2</span><span><b>Assembler:</b> ترجمة إلى كود ثنائي (.obj)</span></div>
+          <div class="step"><span class="step-num">3</span><span><b>Linker:</b> ربط الملفات → ملف تنفيذي (.exe)</span></div>
+          <div class="step"><span class="step-num">4</span><span><b>Loader:</b> تحميل البرنامج في الذاكرة</span></div>
+          <div class="step"><span class="step-num">5</span><span><b>Debugger:</b> تتبع الأخطاء خطوة بخطوة</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="info-box blue">
+          <b>📝 قواعد الصياغة:</b><br><br>
+          • سطر واحد لكل تعليمة<br>
+          • كل تعليمة: <code>Opcode [Operands]</code><br>
+          • التعليقات تبدأ بـ <code>;</code><br>
+          • الـ Labels تنتهي بـ <code>:</code><br>
+          • الـ Directives للـ Assembler فقط
+        </div>
+        <div class="info-box purple" style="margin-top:10px">
+          <b>📏 قواعد المعاملات:</b><br><br>
+          ✅ MOV AL, BL (نفس الحجم)<br>
+          ❌ MOV AX, BL (أحجام مختلفة)<br>
+          ❌ MOV [MEM1], [MEM2] (ذاكرة-ذاكرة)<br>
+          ❌ ADD 2, AX (Immediate كـ Destination)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="asm-structure">
+    <div class="code-editor">
+      <div class="code-editor-header">
+        <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+        <span class="code-editor-title">هيكل برنامج Assembly النموذجي</span>
+      </div>
+      <pre style="padding:16px; color:var(--text); font-family:var(--font-code); font-size:13px; line-height:1.8; direction:ltr; text-align:left; overflow-x:auto"><span style="color:#6b7280">;============================================</span>
+<span style="color:#6b7280">; برنامج نموذجي بلغة Assembly 8086</span>
+<span style="color:#6b7280">;============================================</span>
+
+<span style="color:#a855f7">.MODEL SMALL</span>         <span style="color:#6b7280">; نموذج الذاكرة الصغير</span>
+
+<span style="color:#a855f7">.STACK 100H</span>          <span style="color:#6b7280">; تخصيص 256 بايت للـ Stack</span>
+
+<span style="color:#a855f7">.DATA</span>                 <span style="color:#6b7280">; بداية قطاع البيانات</span>
+<span style="color:#fbbf24">MSG</span>  <span style="color:#00bfff">DB</span> <span style="color:#a8ff78">'Hello!'</span>, <span style="color:#ff6b35">0DH</span>, <span style="color:#ff6b35">0AH</span>, <span style="color:#ff6b35">'$'</span>  <span style="color:#6b7280">; متغير نصي</span>
+<span style="color:#fbbf24">NUM</span>  <span style="color:#00bfff">DW</span> <span style="color:#ff6b35">1234H</span>               <span style="color:#6b7280">; متغير عدد 16-bit</span>
+<span style="color:#fbbf24">ARR</span>  <span style="color:#00bfff">DB</span> <span style="color:#ff6b35">10</span>, <span style="color:#ff6b35">20</span>, <span style="color:#ff6b35">30</span>, <span style="color:#ff6b35">40</span>      <span style="color:#6b7280">; مصفوفة</span>
+
+<span style="color:#a855f7">.CODE</span>                 <span style="color:#6b7280">; بداية قطاع الكود</span>
+<span style="color:#fbbf24">START:</span>
+    <span style="color:#00ff9d">MOV</span>  AX, @DATA      <span style="color:#6b7280">; تحميل عنوان Data Segment</span>
+    <span style="color:#00ff9d">MOV</span>  DS, AX         <span style="color:#6b7280">; تهيئة DS</span>
+    
+    <span style="color:#6b7280">; الكود الرئيسي هنا</span>
+    <span style="color:#00ff9d">MOV</span>  AX, NUM        <span style="color:#6b7280">; تحميل المتغير NUM</span>
+    <span style="color:#00ff9d">ADD</span>  AX, 100H        <span style="color:#6b7280">; إضافة 100H</span>
+    
+    <span style="color:#6b7280">; طباعة رسالة (DOS Interrupt)</span>
+    <span style="color:#00ff9d">MOV</span>  AH, 9          <span style="color:#6b7280">; دالة DOS للطباعة</span>
+    <span style="color:#00ff9d">LEA</span>  DX, MSG        <span style="color:#6b7280">; عنوان الرسالة</span>
+    <span style="color:#00ff9d">INT</span>  21H             <span style="color:#6b7280">; استدعاء DOS</span>
+    
+    <span style="color:#6b7280">; إنهاء البرنامج</span>
+    <span style="color:#00ff9d">MOV</span>  AX, 4C00H      <span style="color:#6b7280">; Exit code 0</span>
+    <span style="color:#00ff9d">INT</span>  21H             <span style="color:#6b7280">; العودة لـ DOS</span>
+
+<span style="color:#00ff9d">END</span> START</pre>
+    </div>
+    <div class="two-col" style="margin-top:12px">
+      <div class="info-box yellow">
+        <b>📌 إعلانات البيانات:</b><br>
+        <code>DB</code> — Define Byte (8-bit)<br>
+        <code>DW</code> — Define Word (16-bit)<br>
+        <code>DD</code> — Define Double Word (32-bit)<br>
+        <code>DUP</code> — تكرار: <code>DB 10 DUP(0)</code>
+      </div>
+      <div class="info-box orange">
+        <b>📌 نماذج الذاكرة:</b><br>
+        <code>TINY</code> — كل شيء في مقطع واحد<br>
+        <code>SMALL</code> — مقطع بيانات + مقطع كود<br>
+        <code>COMPACT</code> — مقطع كود، بيانات متعددة<br>
+        <code>LARGE</code> — كود وبيانات متعددة
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="asm-editor">
+    <div class="lab-panel">
+      <div class="lab-header">
+        <span class="lab-title">✍️ اكتب وجرّب كود Assembly</span>
+        <span style="font-size:11px; color:var(--text-dim)">محاكي مبسّط للتعلم</span>
+      </div>
+      <div class="lab-body">
+        <div class="code-editor">
+          <div class="code-editor-header">
+            <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+            <span class="code-editor-title">program.asm</span>
+          </div>
+          <textarea class="code-input" id="asm-code" rows="16" placeholder="; اكتب برنامجك هنا&#10;; مثال:&#10;MOV AX, 5&#10;MOV BX, 3&#10;ADD AX, BX&#10;MOV CX, AX&#10;SUB CX, 1">MOV AX, 10
+MOV BX, 7
+ADD AX, BX
+MOV CX, AX
+MUL BX
+MOV DX, AX</textarea>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="runAssembly()">▶️ تشغيل</button>
+          <button class="btn btn-secondary" onclick="stepAssembly()">⏭️ خطوة واحدة</button>
+          <button class="btn btn-accent" onclick="resetAssembly()">🔄 إعادة</button>
+        </div>
+        
+        <div class="two-col" style="margin-top:16px">
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:8px">📦 السجلات</div>
+            <div class="registers-grid" id="asm-regs"></div>
+            <div style="font-size:13px; font-weight:700; color:var(--yellow); margin-bottom:8px; margin-top:12px">🚩 الأعلام</div>
+            <div class="flags-row" id="asm-flags"></div>
+          </div>
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--secondary); margin-bottom:8px">📋 سجل التنفيذ</div>
+            <div id="asm-log" class="code-output" style="min-height:200px; max-height:300px; overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="asm-examples">
+    <div class="cards-grid">
+      <div class="card" style="--card-color: var(--primary)" onclick="loadAsmExample('hello')">
+        <div class="card-icon">👋</div>
+        <h3>جمع أعداد بسيطة</h3>
+        <p>برنامج يجمع عددين ويحفظ النتيجة</p>
+      </div>
+      <div class="card" style="--card-color: var(--secondary)" onclick="loadAsmExample('loop')">
+        <div class="card-icon">🔄</div>
+        <h3>حلقة LOOP</h3>
+        <p>تكرار عملية 10 مرات باستخدام CX</p>
+      </div>
+      <div class="card" style="--card-color: var(--yellow)" onclick="loadAsmExample('swap')">
+        <div class="card-icon">🔀</div>
+        <h3>مبادلة قيمتين</h3>
+        <p>تبديل محتويات سجلين باستخدام XCHG</p>
+      </div>
+      <div class="card" style="--card-color: var(--accent)" onclick="loadAsmExample('factorial')">
+        <div class="card-icon">✖️</div>
+        <h3>ضرب متكرر</h3>
+        <p>حساب حاصل ضرب سلسلة من الأعداد</p>
+      </div>
+      <div class="card" style="--card-color: var(--purple)" onclick="loadAsmExample('shift')">
+        <div class="card-icon">⬅️</div>
+        <h3>الإزاحة والتدوير</h3>
+        <p>SHL, SHR, ROL, ROR مع تتبع الأعلام</p>
+      </div>
+      <div class="card" style="--card-color: '#22c55e'" onclick="loadAsmExample('compare')">
+        <div class="card-icon">⚖️</div>
+        <h3>مقارنة وقفز شرطي</h3>
+        <p>CMP + JG/JL/JE مع تتبع الأعلام</p>
+      </div>
+    </div>
+    <div id="asm-example-display" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- =================== FETCH-EXECUTE PAGE =================== -->
+<div class="page" id="page-fetchexec">
+  <h2 class="section-title">🔄 دورة <span>Fetch-Execute</span></h2>
+  
+  <div class="lab-panel">
+    <div class="lab-header">
+      <span class="lab-title">🎬 محاكاة دورة التنفيذ</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-primary" id="fe-start-btn" onclick="startFetchExecute()">▶️ بدء</button>
+        <button class="btn btn-sm btn-secondary" onclick="stepFetchExecute()">⏭️ خطوة</button>
+        <button class="btn btn-sm btn-accent" onclick="resetFetchExecute()">🔄 إعادة</button>
+      </div>
+    </div>
+    <div class="lab-body">
+      <div class="fetch-execute-viz" id="fe-viz">
+        <div class="fev-box" id="fe-fetch">
+          <div class="fev-icon">📥</div>
+          <div class="fev-label">1. FETCH</div>
+          <div style="font-size:10px; color:var(--text-dim); margin-top:4px">جلب التعليمة</div>
+        </div>
+        <div class="fev-arrow">→</div>
+        <div class="fev-box" id="fe-decode">
+          <div class="fev-icon">🔍</div>
+          <div class="fev-label">2. DECODE</div>
+          <div style="font-size:10px; color:var(--text-dim); margin-top:4px">فك الترميز</div>
+        </div>
+        <div class="fev-arrow">→</div>
+        <div class="fev-box" id="fe-execute">
+          <div class="fev-icon">⚡</div>
+          <div class="fev-label">3. EXECUTE</div>
+          <div style="font-size:10px; color:var(--text-dim); margin-top:4px">التنفيذ</div>
+        </div>
+        <div class="fev-arrow">→</div>
+        <div class="fev-box" id="fe-store">
+          <div class="fev-icon">💾</div>
+          <div class="fev-label">4. STORE</div>
+          <div style="font-size:10px; color:var(--text-dim); margin-top:4px">حفظ النتيجة</div>
+        </div>
+      </div>
+      
+      <div class="two-col">
+        <div>
+          <div id="fe-current-step" class="explanation-box">
+            <b>ابدأ المحاكاة لرؤية التفاصيل</b>
+          </div>
+          <div style="margin-top:12px; font-size:13px; font-weight:700; color:var(--text-dim)">التعليمات المنتظرة:</div>
+          <div id="fe-instruction-list" style="margin-top:8px"></div>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:8px">قيم السجلات</div>
+          <div class="registers-grid" id="fe-regs"></div>
+          <div style="font-size:13px; font-weight:700; color:var(--text-dim); margin-top:12px; margin-bottom:8px">PC / IP</div>
+          <div style="font-family:var(--font-code); font-size:20px; color:var(--secondary); padding:10px; background:var(--bg-dark); border-radius:6px; border:1px solid var(--secondary); text-align:center">
+            IP = <span id="fe-ip">0000H</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="explanation-box" style="margin-top:16px">
+    <b>📋 خطوات تنفيذ التعليمة التفصيلية:</b>
+    <div id="fe-detailed-steps">
+      <div class="instruction-step">
+        <div class="is-num">1</div>
+        <div class="is-content"><div class="is-title">Fetch</div><div class="is-desc">BIU تجلب التعليمة من الذاكرة (عنوانها في CS:IP) إلى Instruction Register (IR)</div></div>
+      </div>
+      <div class="instruction-step">
+        <div class="is-num">2</div>
+        <div class="is-content"><div class="is-title">PC Update</div><div class="is-desc">يُحدَّث IP ليشير إلى التعليمة التالية</div></div>
+      </div>
+      <div class="instruction-step">
+        <div class="is-num">3</div>
+        <div class="is-content"><div class="is-title">Decode</div><div class="is-desc">EU تحدد نوع التعليمة وتفصل OpCode عن المعاملات</div></div>
+      </div>
+      <div class="instruction-step">
+        <div class="is-num">4</div>
+        <div class="is-content"><div class="is-title">Fetch Operands</div><div class="is-desc">إذا كانت التعليمة تحتاج بيانات من الذاكرة، تجلبها BIU إلى DR</div></div>
+      </div>
+      <div class="instruction-step">
+        <div class="is-num">5</div>
+        <div class="is-content"><div class="is-title">Execute</div><div class="is-desc">ALU تنفذ العملية على المعاملات</div></div>
+      </div>
+      <div class="instruction-step">
+        <div class="is-num">6</div>
+        <div class="is-content"><div class="is-title">Store Result</div><div class="is-desc">النتيجة تُحفظ في ACC أو موقع ذاكرة أو تُرسل للإخراج</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== CALCULATOR PAGE =================== -->
+<div class="page" id="page-calculator">
+  <h2 class="section-title">🧮 حاسبات <span>الأداء</span></h2>
+  
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'calc-cpi')">حاسبة CPI</button>
+    <button class="tab" onclick="switchTab(this,'calc-mips')">حاسبة MIPS</button>
+    <button class="tab" onclick="switchTab(this,'calc-compare')">مقارنة معالجات</button>
+    <button class="tab" onclick="switchTab(this,'calc-bus')">ناقل البيانات</button>
+  </div>
+
+  <div class="tab-content active" id="calc-cpi">
+    <div class="info-box blue">
+      <b>📐 صيغة CPI:</b><br>
+      CPI = Σ(CPIᵢ × Iᵢ) / Instruction Count<br><br>
+      حيث Iᵢ = عدد تعليمات من الفئة i، CPIᵢ = متوسط الدورات للفئة i
+    </div>
+    <div class="lab-panel" style="margin-top:12px">
+      <div class="lab-header">
+        <span class="lab-title">🔢 مدخلات CPI</span>
+        <button class="btn btn-sm btn-secondary" onclick="addCPIRow()">+ إضافة فئة</button>
+      </div>
+      <div class="lab-body">
+        <div style="overflow-x:auto">
+        <table class="cpi-table-input" id="cpi-table">
+          <thead>
+            <tr>
+              <th>فئة التعليمة</th>
+              <th>نسبة الحدوث (%)</th>
+              <th>دورات/تعليمة</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="cpi-rows">
+            <tr><td><input class="num-input" style="width:120px" value="ALU"></td><td><input class="num-input" type="number" value="38" oninput="calcCPI()"></td><td><input class="num-input" type="number" value="1" oninput="calcCPI()"></td><td><button onclick="delCPIRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">×</button></td></tr>
+            <tr><td><input class="num-input" style="width:120px" value="Load/Store"></td><td><input class="num-input" type="number" value="15" oninput="calcCPI()"></td><td><input class="num-input" type="number" value="3" oninput="calcCPI()"></td><td><button onclick="delCPIRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">×</button></td></tr>
+            <tr><td><input class="num-input" style="width:120px" value="Branch"></td><td><input class="num-input" type="number" value="42" oninput="calcCPI()"></td><td><input class="num-input" type="number" value="4" oninput="calcCPI()"></td><td><button onclick="delCPIRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">×</button></td></tr>
+            <tr><td><input class="num-input" style="width:120px" value="Others"></td><td><input class="num-input" type="number" value="5" oninput="calcCPI()"></td><td><input class="num-input" type="number" value="5" oninput="calcCPI()"></td><td><button onclick="delCPIRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">×</button></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="calcCPI()">احسب CPI</button>
+        <div id="cpi-result" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="calc-mips">
+    <div class="info-box green">
+      <b>⚡ صيغة MIPS:</b><br>
+      MIPS = Clock Rate / (CPI × 10⁶)
+    </div>
+    <div class="lab-panel" style="margin-top:12px">
+      <div class="lab-header"><span class="lab-title">🧮 حاسبة MIPS</span></div>
+      <div class="lab-body">
+        <div class="fields-row">
+          <div class="field-group">
+            <label>تردد الساعة (MHz)</label>
+            <input class="field-input" id="mips-clock" type="number" value="200" oninput="calcMIPS()">
+          </div>
+          <div class="field-group">
+            <label>CPI</label>
+            <input class="field-input" id="mips-cpi" type="number" step="0.01" value="2.4" oninput="calcMIPS()">
+          </div>
+        </div>
+        <div id="mips-result" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="calc-compare">
+    <div class="info-box purple">قارن بين معالجين A وB</div>
+    <div class="two-col" style="margin-top:12px">
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">Machine A</span></div>
+          <div class="lab-body">
+            <div style="overflow-x:auto">
+            <table class="cpi-table-input" id="cmp-table-a">
+              <thead><tr><th>Category</th><th>%</th><th>CPI</th></tr></thead>
+              <tbody>
+                <tr><td>ALU</td><td><input class="num-input" type="number" value="38" oninput="calcCompare()"></td><td><input class="num-input" type="number" value="1" oninput="calcCompare()"></td></tr>
+                <tr><td>Load/Store</td><td><input class="num-input" type="number" value="15" oninput="calcCompare()"></td><td><input class="num-input" type="number" value="3" oninput="calcCompare()"></td></tr>
+                <tr><td>Branch</td><td><input class="num-input" type="number" value="42" oninput="calcCompare()"></td><td><input class="num-input" type="number" value="4" oninput="calcCompare()"></td></tr>
+                <tr><td>Others</td><td><input class="num-input" type="number" value="5" oninput="calcCompare()"></td><td><input class="num-input" type="number" value="5" oninput="calcCompare()"></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">Machine B</span></div>
+          <div class="lab-body">
+            <div style="overflow-x:auto">
+            <table class="cpi-table-input" id="cmp-table-b">
+              <thead><tr><th>Category</th><th>%</th><th>CPI</th></tr></thead>
+              <tbody>
+                <tr><td>ALU</td><td><input class="num-input" type="number" value="35" oninput="calcCompare()"></td><td><input class="num-input" type="number" value="1" oninput="calcCompare()"></td></tr>
+                <tr><td>Load/Store</td><td><input class="num-input" type="number" value="30" oninput="calcCompare()"></td><td><input class="num-input" type="number" value="2" oninput="calcCompare()"></td></tr>
+                <tr><td>Branch</td><td><input class="num-input" type="number" value="15" oninput="calcCompare()"></td><td><input class="num-input" type="number" value="3" oninput="calcCompare()"></td></tr>
+                <tr><td>Others</td><td><input class="num-input" type="number" value="20" oninput="calcCompare()"></td><td><input class="num-input" type="number" value="5" oninput="calcCompare()"></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fields-row" style="margin-top:12px">
+      <div class="field-group"><label>Clock Rate (MHz)</label><input class="field-input" id="cmp-clock" type="number" value="200" oninput="calcCompare()"></div>
+    </div>
+    <button class="btn btn-primary" onclick="calcCompare()">مقارنة</button>
+    <div id="compare-result" style="margin-top:16px"></div>
+  </div>
+
+  <div class="tab-content" id="calc-bus">
+    <div class="info-box blue">
+      <b>🚌 ناقلات البيانات في 8086</b>
+    </div>
+    <div class="two-col" style="margin-top:12px">
+      <div>
+        <div class="explanation-box">
+          <b>3 أنواع من الناقلات:</b>
+          <div class="step"><span class="step-num">AB</span><span><b>Address Bus (20-bit):</b> أحادي الاتجاه (CPU → Memory/IO)<br>يحدد مقدار الذاكرة القابلة للعنونة: 2²⁰ = 1MB</span></div>
+          <div class="step"><span class="step-num">DB</span><span><b>Data Bus (16-bit):</b> ثنائي الاتجاه<br>يحدد حجم البيانات المنقولة دفعة واحدة</span></div>
+          <div class="step"><span class="step-num">CB</span><span><b>Control Bus:</b> ثنائي الاتجاه<br>يحمل إشارات التحكم: Read, Write, I/O</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="lab-panel">
+          <div class="lab-header"><span class="lab-title">🧮 حاسبة عرض الناقل</span></div>
+          <div class="lab-body">
+            <div class="fields-row">
+              <div class="field-group"><label>عرض ناقل العناوين (bits)</label><input class="field-input" id="bus-addr" type="number" value="20" oninput="calcBusCapacity()"></div>
+              <div class="field-group"><label>عرض ناقل البيانات (bits)</label><input class="field-input" id="bus-data" type="number" value="16" oninput="calcBusCapacity()"></div>
+            </div>
+            <div id="bus-result" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) { page.classList.add('active'); page.classList.add('animate-in'); }
+  event && event.target && event.target.classList.add('active');
+  initPage(id);
+}
+
+function switchTab(btn, id) {
+  const parent = btn.closest('.tabs').nextElementSibling?.parentElement || btn.parentElement.parentElement;
+  btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const allContents = btn.closest('.page, .lab-body')?.querySelectorAll('.tab-content') || document.querySelectorAll('#page-' + getCurrentPage() + ' .tab-content');
+  allContents.forEach(c => c.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+}
+
+function getCurrentPage() {
+  const active = document.querySelector('.page.active');
+  return active ? active.id.replace('page-', '') : 'home';
+}
+
+function initPage(id) {
+  if (id === 'registers') { initRegDisplay(); calcFlags(); }
+  if (id === 'memory') { initMemDisplay(); }
+  if (id === 'instructions') { initInstSim(); initMovDisplay(); }
+  if (id === 'calculator') { calcCPI(); calcMIPS(); calcBusCapacity(); }
+  if (id === 'assembly') { initAsmRegs(); }
+  if (id === 'fetchexec') { initFE(); }
+}
+
+// ============================================================
+// REGISTERS
+// ============================================================
+const registers = {
+  AX:0, BX:0, CX:0, DX:0,
+  SP:0xFFFE, BP:0, SI:0, DI:0,
+  CS:0, DS:0, SS:0, ES:0, IP:0x100
+};
+const flags = { CF:0, PF:0, AF:0, ZF:0, SF:0, TF:0, IF:1, DF:0, OF:0 };
+
+function initRegDisplay() {
+  renderRegs('reg-display', registers, true);
+  renderFlagsDisplay('flags-display');
+}
+
+function renderRegs(containerId, regs, showSplit = false) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  const mainRegs = ['AX','BX','CX','DX'];
+  let h = '';
+  mainRegs.forEach(r => {
+    const v = regs[r] || 0;
+    const hex = v.toString(16).toUpperCase().padStart(4,'0');
+    const hi = ((v >> 8) & 0xFF).toString(16).toUpperCase().padStart(2,'0');
+    const lo = (v & 0xFF).toString(16).toUpperCase().padStart(2,'0');
+    h += `<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px">
+      <span style="color:var(--text-dim);width:30px">${r}:</span>
+      <span style="color:var(--primary);width:50px;font-weight:700">${hex}H</span>
+      ${showSplit ? `<span style="color:var(--text-muted)">= [${hi}|${lo}]</span>` : ''}
+      <div style="flex:1;background:var(--bg-dark);border-radius:3px;height:6px;overflow:hidden">
+        <div style="width:${(v/0xFFFF*100).toFixed(1)}%;height:100%;background:var(--primary);opacity:0.5"></div>
+      </div>
+    </div>`;
+  });
+  c.innerHTML = h;
+}
+
+function renderRegGrid(containerId, regs) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  const regList = ['AX','BX','CX','DX','SP','BP','SI','DI'];
+  c.innerHTML = regList.map(r => {
+    const v = regs[r] !== undefined ? regs[r] : 0;
+    const hex = (v & 0xFFFF).toString(16).toUpperCase().padStart(4,'0');
+    const bin = (v & 0xFF).toString(2).padStart(8,'0');
+    return `<div class="register-box" id="regbox-${containerId}-${r}">
+      <div class="reg-name">${r}</div>
+      <div class="reg-val">${hex}H</div>
+      <div class="reg-binary">${bin}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderFlagsDisplay(containerId) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  const flagList = ['CF','PF','AF','ZF','SF','OF','TF','IF','DF'];
+  c.innerHTML = flagList.map(f => `
+    <div class="flag-box ${flags[f] ? 'set' : ''}" id="flag-${containerId}-${f}">
+      <div class="flag-name">${f}</div>
+      <div class="flag-val">${flags[f]}</div>
+    </div>`).join('');
+}
+
+function renderFlagsGrid(containerId, fl) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  const flagList = ['CF','PF','AF','ZF','SF','OF','DF'];
+  c.innerHTML = flagList.map(f => {
+    const v = fl[f] !== undefined ? fl[f] : 0;
+    return `<div class="flag-box ${v ? 'set' : ''}">
+      <div class="flag-name">${f}</div>
+      <div class="flag-val">${v}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateRegSplit() {
+  const val = document.getElementById('ax-input').value.trim().replace(/H$/i,'');
+  const num = parseInt(val, 16);
+  if (isNaN(num)) { document.getElementById('reg-split-result').innerHTML = '<div class="info-box orange">أدخل قيمة hex صحيحة</div>'; return; }
+  const ax = num & 0xFFFF;
+  const ah = (ax >> 8) & 0xFF;
+  const al = ax & 0xFF;
+  document.getElementById('reg-split-result').innerHTML = `
+    <div style="font-family:var(--font-code); direction:ltr">
+      <div style="display:flex; align-items:center; gap:8px; margin:8px 0">
+        <span style="color:var(--text-dim); width:30px">AX:</span>
+        <div style="display:flex; gap:2px">
+          ${Array.from(ax.toString(2).padStart(16,'0')).map((b,i) => 
+            `<div class="bit-box ${b==='1'?'on':''}" style="width:20px;height:20px;font-size:10px">${b}</div>`
+          ).join('')}
+        </div>
+        <span style="color:var(--primary); font-weight:700">${ax.toString(16).toUpperCase().padStart(4,'0')}H = ${ax}</span>
+      </div>
+      <div style="display:flex; gap:20px; margin-top:8px">
+        <div class="info-box green" style="flex:1; text-align:center">
+          <b>AH (High Byte)</b><br>
+          ${ah.toString(16).toUpperCase().padStart(2,'0')}H = ${ah}<br>
+          <small>${ah.toString(2).padStart(8,'0')}</small>
+        </div>
+        <div class="info-box blue" style="flex:1; text-align:center">
+          <b>AL (Low Byte)</b><br>
+          ${al.toString(16).toUpperCase().padStart(2,'0')}H = ${al}<br>
+          <small>${al.toString(2).padStart(8,'0')}</small>
+        </div>
+      </div>
+    </div>`;
+}
+
+function calcFlags() {
+  const a = parseInt(document.getElementById('flag-a').value) || 0;
+  const b = parseInt(document.getElementById('flag-b').value) || 0;
+  const op = document.getElementById('flag-op').value;
+  let result = 0, fl = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+  
+  if (op === 'add') {
+    const raw = a + b;
+    result = raw & 0xFF;
+    fl.CF = raw > 0xFF ? 1 : 0;
+    fl.OF = (((a^result)&(b^result))&0x80) ? 1 : 0;
+    fl.AF = (((a & 0xF) + (b & 0xF)) > 0xF) ? 1 : 0;
+  } else if (op === 'sub') {
+    const raw = a - b;
+    result = ((raw % 256) + 256) % 256;
+    fl.CF = raw < 0 ? 1 : 0;
+    fl.OF = (((a^b)&(a^result))&0x80) ? 1 : 0;
+    fl.AF = ((a & 0xF) < (b & 0xF)) ? 1 : 0;
+  } else if (op === 'and') { result = (a & b) & 0xFF; }
+  else if (op === 'or') { result = (a | b) & 0xFF; }
+  else if (op === 'xor') { result = (a ^ b) & 0xFF; }
+  
+  fl.ZF = result === 0 ? 1 : 0;
+  fl.SF = (result & 0x80) ? 1 : 0;
+  fl.PF = (result.toString(2).split('').filter(x=>x==='1').length % 2 === 0) ? 1 : 0;
+  
+  renderFlagsGrid('flags-display', fl);
+  
+  const ops = {add:'+', sub:'-', and:'AND', or:'OR', xor:'XOR'};
+  document.getElementById('flags-explanation').innerHTML = `
+    <div style="font-family:var(--font-code); direction:ltr; background:var(--bg-dark); border-radius:6px; padding:10px; border:1px solid var(--border)">
+      ${a} ${ops[op]} ${b} = ${result} (0x${result.toString(16).toUpperCase()})
+    </div>
+    <div style="margin-top:6px; font-size:12px; color:var(--text-dim)">
+      ${fl.ZF?'🟡 ZF=1: النتيجة صفر  ':''} 
+      ${fl.CF?'🔴 CF=1: يوجد حمل  ':''}
+      ${fl.SF?'🟠 SF=1: النتيجة سالبة  ':''}
+      ${fl.OF?'🟣 OF=1: تجاوز للأعداد الموقعة  ':''}
+      ${fl.PF?'🔵 PF=1: عدد 1s زوجي  ':''}
+    </div>`;
+}
+
+// ============================================================
+// REGISTER SIMULATOR
+// ============================================================
+function runRegSim() {
+  const code = document.getElementById('reg-sim-input').value;
+  const lines = code.split('\n').filter(l => l.trim() && !l.trim().startsWith(';'));
+  const regs = {AX:0,BX:0,CX:0,DX:0,SP:0,BP:0,SI:0,DI:0};
+  const fl = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+  let log = '';
+  
+  lines.forEach(line => {
+    const result = executeInstruction(line.trim(), regs, fl);
+    log += result.log + '\n';
+  });
+  
+  renderRegGrid('sim-registers', regs);
+  renderFlagsGrid('sim-flags', fl);
+  document.getElementById('sim-log').textContent = log || '// لا توجد تعليمات قابلة للتنفيذ';
+}
+
+function executeInstruction(line, regs, fl) {
+  const upper = line.toUpperCase().trim();
+  let log = `> ${line}`;
+  
+  try {
+    // MOV
+    if (upper.startsWith('MOV ')) {
+      const parts = line.slice(4).split(',').map(s=>s.trim());
+      const dest = parts[0].toUpperCase();
+      const srcStr = parts[1];
+      const val = resolveValue(srcStr, regs);
+      const destReg = dest.replace(/[HL]$/,'');
+      if (regs[dest] !== undefined) { regs[dest] = val & 0xFFFF; log += ` → ${dest} = ${val.toString(16).toUpperCase()}H`; }
+      else if (dest.endsWith('H') && regs[destReg] !== undefined) { regs[destReg] = (regs[destReg] & 0x00FF) | ((val & 0xFF) << 8); }
+      else if (dest.endsWith('L') && regs[destReg] !== undefined) { regs[destReg] = (regs[destReg] & 0xFF00) | (val & 0xFF); }
+    }
+    // ADD
+    else if (upper.startsWith('ADD ')) {
+      const parts = line.slice(4).split(',').map(s=>s.trim());
+      const dest = parts[0].toUpperCase();
+      const val = resolveValue(parts[1], regs);
+      if (regs[dest] !== undefined) {
+        const old = regs[dest];
+        const raw = old + val;
+        regs[dest] = raw & 0xFFFF;
+        fl.CF = raw > 0xFFFF ? 1 : 0;
+        fl.ZF = regs[dest] === 0 ? 1 : 0;
+        fl.SF = (regs[dest] & 0x8000) ? 1 : 0;
+        log += ` → ${dest} = ${old.toString(16).toUpperCase()}H + ${val.toString(16).toUpperCase()}H = ${regs[dest].toString(16).toUpperCase()}H`;
+      }
+    }
+    // SUB
+    else if (upper.startsWith('SUB ')) {
+      const parts = line.slice(4).split(',').map(s=>s.trim());
+      const dest = parts[0].toUpperCase();
+      const val = resolveValue(parts[1], regs);
+      if (regs[dest] !== undefined) {
+        const old = regs[dest];
+        const raw = old - val;
+        regs[dest] = ((raw % 65536) + 65536) % 65536;
+        fl.CF = raw < 0 ? 1 : 0;
+        fl.ZF = regs[dest] === 0 ? 1 : 0;
+        fl.SF = (regs[dest] & 0x8000) ? 1 : 0;
+        log += ` → ${dest} = ${old.toString(16).toUpperCase()}H - ${val.toString(16).toUpperCase()}H = ${regs[dest].toString(16).toUpperCase()}H`;
+      }
+    }
+    // MUL
+    else if (upper.startsWith('MUL ')) {
+      const src = upper.slice(4).trim();
+      const val = regs[src] !== undefined ? regs[src] : resolveValue(src, regs);
+      const ax = regs['AX'] || 0;
+      const result = ax * (val & 0xFF);
+      regs['AX'] = result & 0xFFFF;
+      log += ` → AX = ${ax.toString(16).toUpperCase()}H × ${(val&0xFF).toString(16).toUpperCase()}H = ${regs['AX'].toString(16).toUpperCase()}H`;
+    }
+    // INC
+    else if (upper.startsWith('INC ')) {
+      const dest = upper.slice(4).trim();
+      if (regs[dest] !== undefined) { regs[dest] = (regs[dest] + 1) & 0xFFFF; fl.ZF = regs[dest]===0?1:0; log += ` → ${dest}++`; }
+    }
+    // DEC
+    else if (upper.startsWith('DEC ')) {
+      const dest = upper.slice(4).trim();
+      if (regs[dest] !== undefined) { regs[dest] = (regs[dest] - 1 + 0x10000) & 0xFFFF; fl.ZF = regs[dest]===0?1:0; log += ` → ${dest}--`; }
+    }
+    else { log += ' (غير مدعوم في المحاكي)'; }
+  } catch(e) { log += ` ❌ خطأ: ${e.message}`; }
+  
+  return { log };
+}
+
+function resolveValue(str, regs) {
+  if (!str) return 0;
+  const s = str.trim().toUpperCase();
+  if (regs[s] !== undefined) return regs[s];
+  if (s.endsWith('H')) return parseInt(s.slice(0,-1), 16) || 0;
+  if (s.endsWith('B')) return parseInt(s.slice(0,-1), 2) || 0;
+  return parseInt(s) || 0;
+}
+
+function resetRegSim() {
+  document.getElementById('reg-sim-input').value = '';
+  document.getElementById('sim-log').textContent = '';
+  renderRegGrid('sim-registers', {AX:0,BX:0,CX:0,DX:0,SP:0,BP:0,SI:0,DI:0});
+  renderFlagsGrid('sim-flags', {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0});
+}
+
+// ============================================================
+// MEMORY
+// ============================================================
+const memory = new Array(256).fill(0);
+
+function initMemDisplay() {
+  renderMemory();
+}
+
+function renderMemory() {
+  const c = document.getElementById('memory-display');
+  if (!c) return;
+  c.innerHTML = memory.slice(0, 64).map((v, i) => {
+    const hex = v.toString(16).toUpperCase().padStart(2,'0');
+    return `<div class="mem-cell ${v>0?'written':''}">
+      <div class="mem-addr">${i.toString(16).toUpperCase().padStart(4,'0')}H</div>
+      <div class="mem-val">${hex}</div>
+    </div>`;
+  }).join('');
+}
+
+function writeToMemory() {
+  const addr = parseInt(document.getElementById('mem-addr-input').value, 16) || 0;
+  const val = parseInt(document.getElementById('mem-val-input').value, 16) || 0;
+  if (addr >= 0 && addr < 256) {
+    memory[addr] = val & 0xFF;
+    renderMemory();
+    document.getElementById('mem-op-log').textContent = `✅ كتابة: [${addr.toString(16).toUpperCase().padStart(4,'0')}H] = ${val.toString(16).toUpperCase().padStart(2,'0')}H`;
+  }
+}
+
+function readFromMemory() {
+  const addr = parseInt(document.getElementById('mem-addr-input').value, 16) || 0;
+  if (addr >= 0 && addr < 256) {
+    const val = memory[addr];
+    document.getElementById('mem-op-log').textContent = `📖 قراءة: [${addr.toString(16).toUpperCase().padStart(4,'0')}H] = ${val.toString(16).toUpperCase().padStart(2,'0')}H = ${val} (decimal)`;
+  }
+}
+
+function clearMemory() {
+  memory.fill(0);
+  renderMemory();
+  document.getElementById('mem-op-log').textContent = '🗑️ تم مسح الذاكرة';
+}
+
+// ============================================================
+// ADDRESS CALCULATOR
+// ============================================================
+function calcPhysAddr() {
+  const seg = document.getElementById('seg-val').value.replace(/H$/i,'').trim();
+  const off = document.getElementById('off-val').value.replace(/H$/i,'').trim();
+  if (!seg || !off) return;
+  
+  const segVal = parseInt(seg, 16);
+  const offVal = parseInt(off, 16);
+  if (isNaN(segVal) || isNaN(offVal)) return;
+  
+  const base = (segVal * 0x10) & 0xFFFFF;
+  const pa = (base + offVal) & 0xFFFFF;
+  const lower = base;
+  const upper = (base + 0xFFFF) & 0xFFFFF;
+  
+  document.getElementById('addr-result').innerHTML = `
+    <div class="addr-row"><span class="addr-label">Segment Value:</span><span class="addr-val">${segVal.toString(16).toUpperCase().padStart(4,'0')}H</span></div>
+    <div class="addr-row"><span class="addr-label">× 10H = Base Address:</span><span class="addr-val" style="color:var(--yellow)">${base.toString(16).toUpperCase().padStart(5,'0')}H</span></div>
+    <div class="addr-row"><span class="addr-label">+ Offset:</span><span class="addr-val" style="color:var(--secondary)">${offVal.toString(16).toUpperCase().padStart(4,'0')}H</span></div>
+    <div style="border-top:1px solid var(--border);margin:8px 0"></div>
+    <div class="addr-row"><span class="addr-label">= Physical Address (PA):</span><span class="addr-val" style="font-size:22px;color:var(--primary)">${pa.toString(16).toUpperCase().padStart(5,'0')}H</span></div>`;
+  
+  document.getElementById('addr-range').innerHTML = `
+    <div class="info-box blue">
+      <b>نطاق المقطع:</b><br>
+      Lower: ${lower.toString(16).toUpperCase().padStart(5,'0')}H<br>
+      Upper: ${upper.toString(16).toUpperCase().padStart(5,'0')}H<br>
+      الحجم: 64 KB<br>
+      Logical Address: ${segVal.toString(16).toUpperCase().padStart(4,'0')}:${offVal.toString(16).toUpperCase().padStart(4,'0')}
+    </div>`;
+}
+
+function loadAddrExample(seg, off, type) {
+  document.getElementById('seg-val').value = seg;
+  document.getElementById('off-val').value = off;
+  document.getElementById('seg-type').value = type;
+  calcPhysAddr();
+  const detail = document.getElementById('addr-example-detail');
+  detail.style.display = 'block';
+  const segV = parseInt(seg, 16);
+  const offV = parseInt(off, 16);
+  const pa = ((segV * 16) + offV) & 0xFFFFF;
+  detail.innerHTML = `
+    <b>الحل التفصيلي:</b><br>
+    ${seg}H × 10H = ${(segV*16).toString(16).toUpperCase().padStart(5,'0')}H<br>
+    + ${off}H<br>
+    = <b style="color:var(--primary)">${pa.toString(16).toUpperCase().padStart(5,'0')}H</b><br><br>
+    Logical: ${seg}:${off}<br>
+    النطاق: ${(segV*16).toString(16).toUpperCase().padStart(5,'0')}H → ${((segV*16)+0xFFFF).toString(16).toUpperCase().padStart(5,'0')}H`;
+}
+
+function updateSegRegs() { calcPhysAddr(); }
+
+// ============================================================
+// CAPACITY CALCULATOR
+// ============================================================
+function calcCapacity() {
+  const locs = parseFloat(document.getElementById('cap-locations').value) || 0;
+  const unit = document.getElementById('cap-unit').value;
+  const bits = parseInt(document.getElementById('cap-bits').value) || 0;
+  
+  const mult = {K:1024, M:1024*1024, G:1024*1024*1024, '—':1};
+  const totalWords = locs * (mult[unit] || 1);
+  const totalBits = totalWords * bits;
+  const totalBytes = totalBits / 8;
+  const totalKB = totalBytes / 1024;
+  const addrBits = Math.ceil(Math.log2(totalWords));
+  
+  document.getElementById('cap-result').innerHTML = `
+    <div class="two-col">
+      <div class="result-display"><div class="result-label">إجمالي البتات</div><div class="result-value">${totalBits.toLocaleString()}</div></div>
+      <div class="result-display" style="border-color:var(--secondary);box-shadow:var(--glow-blue)"><div class="result-label">إجمالي البايتات</div><div class="result-value" style="color:var(--secondary)">${totalBytes.toLocaleString()}</div></div>
+    </div>
+    <div class="two-col" style="margin-top:8px">
+      <div class="result-display" style="border-color:var(--yellow);box-shadow:none"><div class="result-label">بالـ KB</div><div class="result-value" style="color:var(--yellow)">${totalKB.toFixed(3)}</div></div>
+      <div class="result-display" style="border-color:var(--purple);box-shadow:none"><div class="result-label">أطراف العناوين</div><div class="result-value" style="color:var(--purple)">${addrBits} bit</div></div>
+    </div>`;
+}
+
+function loadChipExample(words, bits) {
+  const mult = words.endsWith('K') ? 1024 : words.endsWith('M') ? 1024*1024 : 1;
+  const num = parseFloat(words);
+  const totalWords = num * mult;
+  const totalBits = totalWords * parseInt(bits);
+  const addrBits = Math.ceil(Math.log2(totalWords));
+  
+  document.getElementById('chip-result').innerHTML = `
+    <div class="explanation-box">
+      <b>شريحة ${words}×${bits}:</b>
+      <div class="step"><span class="step-num">1</span><span>عدد الكلمات: ${totalWords.toLocaleString()} كلمة</span></div>
+      <div class="step"><span class="step-num">2</span><span>حجم الكلمة: ${bits}-bit</span></div>
+      <div class="step"><span class="step-num">3</span><span>إجمالي: ${totalBits.toLocaleString()} bit = ${(totalBits/8).toLocaleString()} Byte</span></div>
+      <div class="step"><span class="step-num">4</span><span>أطراف العناوين: 2^${addrBits} = ${totalWords.toLocaleString()}</span></div>
+      <div class="step"><span class="step-num">5</span><span>أطراف البيانات: ${bits} طرف دخل + ${bits} طرف خروج</span></div>
+    </div>`;
+}
+
+function convertMemory() {
+  const val = parseFloat(document.getElementById('conv-val').value) || 0;
+  const from = document.getElementById('conv-from').value;
+  const toBytes = {bit:1/8, byte:1, kb:1024, mb:1024*1024, gb:1024*1024*1024, tb:1024*1024*1024*1024};
+  const bytes = val * toBytes[from];
+  
+  document.getElementById('conv-result').innerHTML = `
+    <div style="font-family:var(--font-code); font-size:12px; direction:ltr; display:grid; grid-template-columns:1fr 1fr; gap:6px">
+      ${Object.entries(toBytes).map(([u,m]) => `
+        <div style="background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;padding:6px 10px;${from===u?'border-color:var(--primary);color:var(--primary)':'color:var(--text-dim)'}">
+          <span style="font-size:10px;text-transform:uppercase">${u}</span><br>
+          <span style="font-size:14px;font-weight:700">${(bytes/m).toFixed(from===u?0:4)}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ============================================================
+// BIT MANIPULATOR
+// ============================================================
+function updateBitViz() {
+  const valStr = document.getElementById('bit-val').value.replace(/H$/i,'') || '0';
+  const val = parseInt(valStr, 16) & 0xFF;
+  const op = document.getElementById('bit-op').value;
+  const isShift = ['SHL','SHR','SAR','ROL','ROR'].includes(op);
+  
+  document.getElementById('bit-operand2-group').style.display = isShift ? 'none' : 'flex';
+  document.getElementById('bit-shift-group').style.display = isShift ? 'flex' : 'none';
+  
+  const val2Str = document.getElementById('bit-val2').value.replace(/H$/i,'') || '0';
+  const val2 = parseInt(val2Str, 16) & 0xFF;
+  const n = parseInt(document.getElementById('bit-shift-n').value) || 1;
+  
+  let result = 0, cf = 0;
+  if (op === 'AND') result = val & val2;
+  else if (op === 'OR') result = val | val2;
+  else if (op === 'XOR') result = val ^ val2;
+  else if (op === 'NOT') result = (~val) & 0xFF;
+  else if (op === 'SHL') { cf = (val >> (8-n)) & 1; result = (val << n) & 0xFF; }
+  else if (op === 'SHR') { cf = (val >> (n-1)) & 1; result = (val >> n) & 0xFF; }
+  else if (op === 'SAR') { const sign = val & 0x80; result = (val >> n) | (sign ? (0xFF << (8-n)) : 0); result &= 0xFF; cf = (val>>(n-1))&1; }
+  else if (op === 'ROL') { for(let i=0;i<n;i++){ cf=(val>>7)&1; result=((val<<1)|cf)&0xFF; } result = (val << n | val >> (8-n)) & 0xFF; }
+  else if (op === 'ROR') { result = (val >> n | val << (8-n)) & 0xFF; cf = result >> 7; }
+  
+  const ops = {AND:'&', OR:'|', XOR:'^', NOT:'~', SHL:'<<', SHR:'>>', SAR:'SAR', ROL:'ROL', ROR:'ROR'};
+  const secondOp = isShift ? `${ops[op]} ${n}` : `${ops[op]} ${val2.toString(16).toUpperCase().padStart(2,'0')}H`;
+  
+  document.getElementById('bit-result').innerHTML = `
+    <div style="font-family:var(--font-code); direction:ltr; padding:12px; background:var(--bg-dark); border-radius:8px; border:1px solid var(--border)">
+      <div style="margin-bottom:8px">
+        <span style="color:var(--text-dim)">Input: </span><span style="color:var(--yellow)">${val.toString(16).toUpperCase().padStart(2,'0')}H</span>
+        <span style="color:var(--text-dim)"> = </span><span style="color:var(--text)">${val.toString(2).padStart(8,'0')}</span>
+      </div>
+      ${!isShift && op !== 'NOT' ? `<div style="margin-bottom:8px"><span style="color:var(--text-dim)">Op2: </span><span style="color:var(--yellow)">${val2.toString(16).toUpperCase().padStart(2,'0')}H</span><span style="color:var(--text-dim)"> = </span><span style="color:var(--text)">${val2.toString(2).padStart(8,'0')}</span></div>` : ''}
+      <div style="border-top:1px solid var(--border);margin:8px 0;padding-top:8px">
+        <span style="color:var(--text-dim)">${op}: </span>
+        <span style="color:var(--primary); font-size:16px; font-weight:700">${result.toString(16).toUpperCase().padStart(2,'0')}H</span>
+        <span style="color:var(--text-dim)"> = </span>
+        <span style="color:var(--primary)">${result.toString(2).padStart(8,'0')}</span>
+        = ${result}
+      </div>
+      ${cf!==undefined ? `<div style="color:var(--yellow); font-size:11px">CF = ${cf}</div>` : ''}
+    </div>
+    <div class="bits-row" style="margin-top:12px">
+      ${Array.from({length:8}, (_,i) => {
+        const bit = (result >> (7-i)) & 1;
+        return `<div class="bit-box ${bit?'on':''}">
+          <span class="bit-index">${7-i}</span>${bit}
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ============================================================
+// CMP SIMULATOR
+// ============================================================
+function simulateCMP() {
+  const a = parseInt(document.getElementById('cmp-a').value) || 0;
+  const b = parseInt(document.getElementById('cmp-b').value) || 0;
+  const diff = a - b;
+  const fl = {
+    ZF: diff === 0 ? 1 : 0,
+    SF: diff < 0 ? 1 : 0,
+    CF: a < b ? 1 : 0,
+    OF: (diff > 127 || diff < -128) ? 1 : 0
+  };
+  
+  const jumps = [];
+  if (fl.ZF) jumps.push({name:'JE/JZ', desc:'متساويان (A = B)', color:'var(--primary)'});
+  if (!fl.ZF) jumps.push({name:'JNE/JNZ', desc:'غير متساويان', color:'var(--accent)'});
+  if (fl.CF) jumps.push({name:'JB/JC', desc:'A < B (unsigned)', color:'var(--yellow)'});
+  if (!fl.CF && !fl.ZF) jumps.push({name:'JA', desc:'A > B (unsigned)', color:'var(--secondary)'});
+  if (fl.SF !== fl.OF) jumps.push({name:'JL/JNGE', desc:'A < B (signed)', color:'var(--purple)'});
+  if (fl.SF === fl.OF && !fl.ZF) jumps.push({name:'JG/JNLE', desc:'A > B (signed)', color:'var(--primary)'});
+  
+  document.getElementById('cmp-result').innerHTML = `
+    <div class="info-box ${fl.ZF?'green':fl.SF?'orange':'blue'}">CMP ${a}, ${b} → ${a} - ${b} = ${diff}</div>
+    <div class="flags-row" style="margin:10px 0">
+      ${Object.entries(fl).map(([f,v]) => `<div class="flag-box ${v?'set':''}"><div class="flag-name">${f}</div><div class="flag-val">${v}</div></div>`).join('')}
+    </div>
+    <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:8px">تعليمات القفز التي ستنفذ:</div>
+    ${jumps.map(j => `<div style="padding:6px 12px; border:1px solid ${j.color}; border-radius:6px; margin:4px 0; color:${j.color}; font-family:var(--font-code); font-size:13px">
+      ✅ ${j.name} — <span style="color:var(--text-dim); font-family:var(--font-ar)">${j.desc}</span>
+    </div>`).join('')}`;
+}
+
+// ============================================================
+// EA CALCULATOR
+// ============================================================
+function calcEA() {
+  const ds = parseInt(document.getElementById('ea-ds').value || '0', 16);
+  const base = parseInt(document.getElementById('ea-base').value || '0', 16);
+  const idx = parseInt(document.getElementById('ea-index').value || '0', 16);
+  const disp = parseInt(document.getElementById('ea-disp').value || '0', 16);
+  
+  const ea = (base + idx + disp) & 0xFFFF;
+  const pa = (ds * 16 + ea) & 0xFFFFF;
+  
+  document.getElementById('ea-result').innerHTML = `
+    <div class="addr-display">
+      <div class="addr-row"><span class="addr-label">Base Register:</span><span class="addr-val">${base.toString(16).toUpperCase().padStart(4,'0')}H</span></div>
+      <div class="addr-row"><span class="addr-label">+ Index Register:</span><span class="addr-val">${idx.toString(16).toUpperCase().padStart(4,'0')}H</span></div>
+      <div class="addr-row"><span class="addr-label">+ Displacement:</span><span class="addr-val">${disp.toString(16).toUpperCase().padStart(4,'0')}H</span></div>
+      <div style="border-top:1px solid var(--border);margin:6px 0"></div>
+      <div class="addr-row"><span class="addr-label">= EA (Offset):</span><span class="addr-val" style="color:var(--yellow)">${ea.toString(16).toUpperCase().padStart(4,'0')}H</span></div>
+      <div class="addr-row"><span class="addr-label">DS × 10H + EA:</span><span class="addr-val" style="color:var(--primary)">${pa.toString(16).toUpperCase().padStart(5,'0')}H</span></div>
+    </div>`;
+}
+
+// ============================================================
+// CPI & MIPS CALCULATORS
+// ============================================================
+function calcCPI() {
+  const rows = document.querySelectorAll('#cpi-rows tr');
+  let total = 0, weightedSum = 0;
+  rows.forEach(row => {
+    const inputs = row.querySelectorAll('input[type=number]');
+    if (inputs.length >= 2) {
+      const pct = parseFloat(inputs[0].value) || 0;
+      const cpi = parseFloat(inputs[1].value) || 0;
+      total += pct; weightedSum += pct * cpi;
+    }
+  });
+  
+  if (total === 0) return;
+  const cpi = weightedSum / total;
+  
+  document.getElementById('cpi-result').innerHTML = `
+    <div class="two-col">
+      <div class="result-display">
+        <div class="result-label">CPI الكلي</div>
+        <div class="result-value">${cpi.toFixed(4)}</div>
+      </div>
+      <div class="result-display" style="border-color:var(--secondary);box-shadow:var(--glow-blue)">
+        <div class="result-label">مجموع النسب</div>
+        <div class="result-value" style="color:${total===100?'var(--primary)':'var(--red)'}; font-size:24px">${total.toFixed(0)}%</div>
+      </div>
+    </div>
+    <div class="info-box ${total===100?'green':'orange'}" style="margin-top:8px">
+      ${total === 100 ? '✅ النسب صحيحة (مجموعها 100%)' : `⚠️ مجموع النسب = ${total}% (يجب أن يكون 100%)`}<br>
+      <b>CPI = (${rows.length > 0 ? Array.from(rows).map(r => { const i = r.querySelectorAll('input[type=number]'); return `${i[0]?.value||0}×${i[1]?.value||0}`; }).join(' + ') : '0'}) / ${total}</b>
+    </div>`;
+  
+  // Update MIPS if clock is set
+  document.getElementById('mips-cpi').value = cpi.toFixed(4);
+  calcMIPS();
+}
+
+function addCPIRow() {
+  const tbody = document.getElementById('cpi-rows');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input class="num-input" style="width:120px" value="New"></td><td><input class="num-input" type="number" value="0" oninput="calcCPI()"></td><td><input class="num-input" type="number" value="1" oninput="calcCPI()"></td><td><button onclick="delCPIRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function delCPIRow(btn) {
+  btn.closest('tr').remove();
+  calcCPI();
+}
+
+function calcMIPS() {
+  const clock = parseFloat(document.getElementById('mips-clock').value) || 0;
+  const cpi = parseFloat(document.getElementById('mips-cpi').value) || 1;
+  const mips = clock / cpi;
+  
+  document.getElementById('mips-result').innerHTML = `
+    <div class="result-display">
+      <div class="result-label">MIPS = ${clock} MHz ÷ ${cpi}</div>
+      <div class="result-value">${mips.toFixed(2)}</div>
+    </div>
+    <div class="info-box green" style="margin-top:8px">
+      ⚡ هذا المعالج ينفذ ${(mips*1000000).toLocaleString()} تعليمة في الثانية
+    </div>`;
+}
+
+function calcCompare() {
+  function getCPIfromTable(tableId) {
+    const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+    let total = 0, wsum = 0;
+    rows.forEach(row => {
+      const inputs = row.querySelectorAll('input');
+      if (inputs.length >= 2) {
+        const p = parseFloat(inputs[0].value)||0;
+        const c = parseFloat(inputs[1].value)||0;
+        total += p; wsum += p * c;
+      }
+    });
+    return total > 0 ? wsum/total : 1;
+  }
+  
+  const clock = parseFloat(document.getElementById('cmp-clock').value) || 200;
+  const cpiA = getCPIfromTable('cmp-table-a');
+  const cpiB = getCPIfromTable('cmp-table-b');
+  const mipsA = clock / cpiA;
+  const mipsB = clock / cpiB;
+  const winner = mipsA > mipsB ? 'A' : 'B';
+  const ratio = (Math.max(mipsA,mipsB)/Math.min(mipsA,mipsB)).toFixed(2);
+  
+  document.getElementById('compare-result').innerHTML = `
+    <div class="two-col">
+      <div class="result-display" style="${winner==='A'?'border-color:var(--primary);box-shadow:var(--glow)':'border-color:var(--border)'}">
+        <div class="result-label">Machine A — CPI: ${cpiA.toFixed(4)}</div>
+        <div class="result-value" style="color:${winner==='A'?'var(--primary)':'var(--text-dim)'}">${mipsA.toFixed(2)} MIPS</div>
+        ${winner==='A'?'<div style="color:var(--primary);font-size:12px;margin-top:4px">🏆 الأفضل</div>':''}
+      </div>
+      <div class="result-display" style="${winner==='B'?'border-color:var(--primary);box-shadow:var(--glow)':'border-color:var(--border)'}">
+        <div class="result-label">Machine B — CPI: ${cpiB.toFixed(4)}</div>
+        <div class="result-value" style="color:${winner==='B'?'var(--primary)':'var(--text-dim)'}">${mipsB.toFixed(2)} MIPS</div>
+        ${winner==='B'?'<div style="color:var(--primary);font-size:12px;margin-top:4px">🏆 الأفضل</div>':''}
+      </div>
+    </div>
+    <div class="info-box green" style="margin-top:8px">
+      Machine ${winner} أسرع بمقدار <b>${ratio}×</b> من Machine ${winner==='A'?'B':'A'}
+    </div>`;
+}
+
+function calcBusCapacity() {
+  const addr = parseInt(document.getElementById('bus-addr').value) || 20;
+  const data = parseInt(document.getElementById('bus-data').value) || 16;
+  const memSize = Math.pow(2, addr);
+  const dataSize = data;
+  
+  document.getElementById('bus-result').innerHTML = `
+    <div class="two-col">
+      <div class="result-display">
+        <div class="result-label">سعة الذاكرة (2^${addr})</div>
+        <div class="result-value">${(memSize/1024/1024).toFixed(1)} MB</div>
+      </div>
+      <div class="result-display" style="border-color:var(--secondary);box-shadow:var(--glow-blue)">
+        <div class="result-label">حجم نقل البيانات</div>
+        <div class="result-value" style="color:var(--secondary)">${dataSize}-bit</div>
+      </div>
+    </div>
+    <div class="info-box blue" style="margin-top:8px">
+      ${addr}-bit address bus → ${memSize.toLocaleString()} locations = ${(memSize/1048576).toFixed(2)} MB<br>
+      ${data}-bit data bus → ينقل ${data/8} Byte في كل دورة
+    </div>`;
+}
+
+// ============================================================
+// FETCH-EXECUTE SIMULATION
+// ============================================================
+const feProgram = [
+  {inst:'MOV AX, 0005H', op:'MOV', dest:'AX', val:5},
+  {inst:'MOV BX, 0003H', op:'MOV', dest:'BX', val:3},
+  {inst:'ADD AX, BX', op:'ADD', dest:'AX', src:'BX'},
+  {inst:'MOV CX, AX', op:'MOV', dest:'CX', src:'AX'},
+  {inst:'DEC CX', op:'DEC', dest:'CX'},
+];
+let fePc = 0, feStep = 0, feRunning = false;
+const feRegs = {AX:0,BX:0,CX:0,DX:0};
+
+function initFE() {
+  renderRegGrid('fe-regs', feRegs);
+  document.getElementById('fe-instruction-list').innerHTML = feProgram.map((p,i) => `
+    <div class="instruction-step" id="fe-inst-${i}">
+      <div class="is-num">${i}</div>
+      <div class="is-content"><div class="is-title" style="font-family:var(--font-code);direction:ltr">${p.inst}</div></div>
+    </div>`).join('');
+}
+
+function startFetchExecute() {
+  fePc = 0; feStep = 0;
+  Object.keys(feRegs).forEach(k => feRegs[k] = 0);
+  initFE();
+  stepFetchExecute();
+}
+
+function stepFetchExecute() {
+  if (fePc >= feProgram.length) {
+    document.getElementById('fe-current-step').innerHTML = '<b style="color:var(--primary)">✅ انتهى تنفيذ البرنامج!</b>';
+    return;
+  }
+  
+  const steps = ['fetch','decode','execute','store'];
+  const stepNames = ['Fetch — جلب التعليمة','PC Update — تحديث IP','Decode — فك الترميز','Execute — التنفيذ'];
+  
+  document.querySelectorAll('.fev-box').forEach(b => b.classList.remove('active'));
+  
+  if (feStep < 4) {
+    const boxIds = ['fe-fetch','fe-decode','fe-decode','fe-execute','fe-store'];
+    const box = document.getElementById(['fe-fetch','fe-fetch','fe-decode','fe-execute','fe-store'][feStep]);
+    if (box) box.classList.add('active');
+  }
+  
+  const inst = feProgram[fePc];
+  document.getElementById('fe-ip').textContent = (0x100 + fePc * 3).toString(16).toUpperCase() + 'H';
+  
+  document.querySelectorAll('[id^=fe-inst-]').forEach(el => el.classList.remove('highlight'));
+  const instEl = document.getElementById(`fe-inst-${fePc}`);
+  if (instEl) instEl.classList.add('highlight');
+  
+  const stepDescs = [
+    `📥 <b>Fetch:</b> BIU تجلب التعليمة <code style="color:var(--yellow)">${inst.inst}</code> من الذاكرة إلى IR`,
+    `⏩ <b>PC Update:</b> IP يتحدث → ${(0x100+(fePc+1)*3).toString(16).toUpperCase()}H`,
+    `🔍 <b>Decode:</b> EU تحدد العملية: <b>${inst.op}</b>`,
+    `⚡ <b>Execute:</b> ${executeAndDescribe(inst, feRegs)}`
+  ];
+  
+  document.getElementById('fe-current-step').innerHTML = stepDescs[feStep] || '';
+  renderRegGrid('fe-regs', feRegs);
+  
+  feStep++;
+  if (feStep >= 4) { feStep = 0; fePc++; }
+}
+
+function executeAndDescribe(inst, regs) {
+  if (inst.op === 'MOV') {
+    const val = inst.val !== undefined ? inst.val : (regs[inst.src] || 0);
+    regs[inst.dest] = val;
+    return `${inst.dest} ← ${val.toString(16).toUpperCase()}H`;
+  }
+  if (inst.op === 'ADD') { regs[inst.dest] = (regs[inst.dest] + regs[inst.src]) & 0xFFFF; return `${inst.dest} = ${regs[inst.dest].toString(16).toUpperCase()}H`; }
+  if (inst.op === 'DEC') { regs[inst.dest] = (regs[inst.dest] - 1 + 0x10000) & 0xFFFF; return `${inst.dest}-- = ${regs[inst.dest].toString(16).toUpperCase()}H`; }
+  return 'تنفيذ...';
+}
+
+function resetFetchExecute() { fePc=0; feStep=0; Object.keys(feRegs).forEach(k=>feRegs[k]=0); initFE(); document.getElementById('fe-current-step').innerHTML='<b>اضغط "بدء" للمحاكاة</b>'; document.getElementById('fe-ip').textContent='0100H'; }
+
+// ============================================================
+// INSTRUCTION SIMULATOR
+// ============================================================
+let instSimRegs = {AX:0,BX:0,CX:0,DX:0,SP:0,BP:0,SI:0,DI:0};
+let instSimFlags = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+let instSimLines = [], instSimPc = 0;
+
+function initInstSim() {
+  renderRegGrid('inst-regs', instSimRegs);
+  renderFlagsGrid('inst-flags', instSimFlags);
+}
+
+function runInstSim() {
+  const code = document.getElementById('inst-sim-code').value;
+  instSimLines = code.split('\n').filter(l => l.trim() && !l.trim().startsWith(';'));
+  instSimRegs = {AX:0,BX:0,CX:0,DX:0,SP:0,BP:0,SI:0,DI:0};
+  instSimFlags = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+  
+  let log = '';
+  instSimLines.forEach(line => {
+    const r = executeInstruction(line.trim(), instSimRegs, instSimFlags);
+    log += r.log + '\n';
+  });
+  
+  renderRegGrid('inst-regs', instSimRegs);
+  renderFlagsGrid('inst-flags', instSimFlags);
+  document.getElementById('inst-sim-log').textContent = log;
+}
+
+function stepInstSim() {
+  if (instSimPc === 0) {
+    instSimLines = document.getElementById('inst-sim-code').value.split('\n').filter(l=>l.trim()&&!l.trim().startsWith(';'));
+    instSimRegs = {AX:0,BX:0,CX:0,DX:0,SP:0,BP:0,SI:0,DI:0};
+    instSimFlags = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+    document.getElementById('inst-sim-log').textContent = '';
+  }
+  if (instSimPc < instSimLines.length) {
+    const r = executeInstruction(instSimLines[instSimPc], instSimRegs, instSimFlags);
+    const log = document.getElementById('inst-sim-log');
+    log.textContent += `[${instSimPc+1}] ${r.log}\n`;
+    log.scrollTop = log.scrollHeight;
+    instSimPc++;
+    renderRegGrid('inst-regs', instSimRegs);
+    renderFlagsGrid('inst-flags', instSimFlags);
+  }
+  if (instSimPc >= instSimLines.length) { instSimPc = 0; }
+}
+
+function resetInstSim() {
+  instSimPc = 0;
+  instSimRegs = {AX:0,BX:0,CX:0,DX:0,SP:0,BP:0,SI:0,DI:0};
+  instSimFlags = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+  renderRegGrid('inst-regs', instSimRegs);
+  renderFlagsGrid('inst-flags', instSimFlags);
+  document.getElementById('inst-sim-log').textContent = '';
+}
+
+function loadExample(type) {
+  const examples = {
+    basic: `MOV AX, 100H\nMOV BX, 200H\nADD AX, BX\nMOV CX, AX\nSUB CX, 50H`,
+    loop: `MOV CX, 5\nMOV AX, 0\nINC AX\nDEC CX\nMOV BX, CX`,
+    arith: `MOV AX, 1234H\nMOV BX, 0100H\nADD AX, BX\nMOV CX, AX\nSUB CX, 0034H\nMOV DX, AX`
+  };
+  document.getElementById('inst-sim-code').value = examples[type] || '';
+  instSimPc = 0;
+  resetInstSim();
+}
+
+// ============================================================
+// MOV SIMULATOR
+// ============================================================
+let movRegs = {AX:0,BX:0,CX:0,DX:0};
+
+function initMovDisplay() { renderRegGrid('mov-reg-display', movRegs); }
+
+function executeMOV() {
+  const dest = document.getElementById('mov-dest').value;
+  const srcStr = document.getElementById('mov-src').value.trim();
+  const val = resolveValue(srcStr, movRegs);
+  const base = dest.replace(/[HL]$/,'');
+  
+  if (movRegs[dest] !== undefined) movRegs[dest] = val & 0xFFFF;
+  else if (dest.endsWith('H') && movRegs[base]!==undefined) movRegs[base] = (movRegs[base]&0x00FF)|((val&0xFF)<<8);
+  else if (dest.endsWith('L') && movRegs[base]!==undefined) movRegs[base] = (movRegs[base]&0xFF00)|(val&0xFF);
+  
+  renderRegGrid('mov-reg-display', movRegs);
+  document.getElementById('mov-result').innerHTML = `<div class="info-box green">✅ MOV ${dest}, ${srcStr} → ${dest} = ${val.toString(16).toUpperCase()}H (${val})</div>`;
+}
+
+// ============================================================
+// ARITHMETIC SIMULATOR
+// ============================================================
+function executeArith() {
+  const op = document.getElementById('arith-op').value;
+  const a = parseInt(document.getElementById('arith-a').value) || 0;
+  const b = parseInt(document.getElementById('arith-b').value) || 0;
+  let result, desc, flags = {};
+  
+  if (op==='ADD') { const r=a+b; result=r&0xFFFF; flags.CF=r>0xFFFF?1:0; flags.ZF=result===0?1:0; flags.SF=(result&0x8000)?1:0; desc=`${a} + ${b} = ${result}`; }
+  else if (op==='SUB') { const r=a-b; result=((r%65536)+65536)%65536; flags.CF=r<0?1:0; flags.ZF=result===0?1:0; desc=`${a} - ${b} = ${r}`; }
+  else if (op==='MUL') { const r=a*b; result=r&0xFFFF; desc=`${a} × ${b} = ${r} → AX = ${result.toString(16).toUpperCase()}H`; }
+  else if (op==='DIV') { if(b===0){document.getElementById('arith-result').innerHTML='<div class="info-box orange">خطأ: قسمة على صفر!</div>';return;} result=Math.floor(a/b); const rem=a%b; desc=`${a} ÷ ${b} = ${result} (باقي: ${rem}) → AL=${result}, AH=${rem}`; }
+  else if (op==='INC') { result=(a+1)&0xFFFF; flags.ZF=result===0?1:0; desc=`${a}++ = ${result}`; }
+  else if (op==='DEC') { result=((a-1)+65536)&0xFFFF; flags.ZF=result===0?1:0; desc=`${a}-- = ${result}`; }
+  else if (op==='NEG') { result=((~a+1)+65536)&0xFFFF; desc=`NEG ${a} = ${result} (${result-65536})`; }
+  else if (op==='CMP') { const r=a-b; flags.ZF=r===0?1:0; flags.CF=r<0?1:0; flags.SF=r<0?1:0; result=r; desc=`${a} - ${b} = ${r} (لا تُغيّر الوجهة)`; }
+  
+  document.getElementById('arith-result').innerHTML = `
+    <div class="result-display"><div class="result-label">${op}: ${a} , ${b}</div><div class="result-value">${(typeof result==='number'?(result>>>0).toString(16).toUpperCase():'?')}</div></div>
+    <div class="info-box green" style="margin-top:8px">${desc}</div>
+    <div class="flags-row" style="margin-top:8px">${Object.entries(flags).map(([f,v])=>`<div class="flag-box ${v?'set':''}"><div class="flag-name">${f}</div><div class="flag-val">${v}</div></div>`).join('')}</div>`;
+}
+
+// ============================================================
+// ADDRESSING TESTS
+// ============================================================
+function testAddressing(mode) {
+  if (mode === 'imm') {
+    const reg = document.getElementById('imm-reg').value;
+    const valStr = document.getElementById('imm-val').value.trim();
+    let val = 0;
+    if (valStr.endsWith('H') || valStr.endsWith('h')) val = parseInt(valStr.slice(0,-1),16)||0;
+    else if (valStr.startsWith("'") && valStr.endsWith("'")) val = valStr.charCodeAt(1);
+    else val = parseInt(valStr)||0;
+    document.getElementById('imm-result').innerHTML = `<div class="info-box green">MOV ${reg}, ${valStr} → ${reg} = ${val.toString(16).toUpperCase().padStart(reg.length===2&&reg!=='AL'?4:2,'0')}H (${val})</div>`;
+  }
+  if (mode === 'reg') {
+    const src = document.getElementById('reg-src-reg').value;
+    const val = parseInt(document.getElementById('reg-src-val').value)||0;
+    const dst = document.getElementById('reg-dst-reg').value;
+    document.getElementById('reg-addr-result').innerHTML = `<div class="info-box blue">MOV ${dst}, ${src}<br>${src} = ${val.toString(16).toUpperCase()}H<br>${dst} ← ${val.toString(16).toUpperCase()}H = ${val}</div>`;
+  }
+}
+
+function calcIndirect() {
+  const ds = parseInt(document.getElementById('ind-ds').value||'0',16);
+  const si = parseInt(document.getElementById('ind-si').value||'0',16);
+  const pa = (ds*16 + si) & 0xFFFFF;
+  document.getElementById('ind-result').innerHTML = `
+    <div class="addr-display">
+      <div class="addr-row"><span class="addr-label">DS × 10H:</span><span class="addr-val">${(ds*16).toString(16).toUpperCase().padStart(5,'0')}H</span></div>
+      <div class="addr-row"><span class="addr-label">+ SI:</span><span class="addr-val">${si.toString(16).toUpperCase().padStart(4,'0')}H</span></div>
+      <div class="addr-row"><span class="addr-label">= PA:</span><span class="addr-val" style="color:var(--primary)">${pa.toString(16).toUpperCase().padStart(5,'0')}H</span></div>
+    </div>`;
+}
+
+// ============================================================
+// ASSEMBLY EDITOR
+// ============================================================
+let asmRegs = {AX:0,BX:0,CX:0,DX:0,SP:0xFFFE,BP:0,SI:0,DI:0};
+let asmFlags = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+let asmPc = 0, asmLines = [];
+
+function initAsmRegs() {
+  renderRegGrid('asm-regs', asmRegs);
+  renderFlagsGrid('asm-flags', asmFlags);
+}
+
+function runAssembly() {
+  const code = document.getElementById('asm-code').value;
+  asmLines = code.split('\n').filter(l => l.trim() && !l.trim().startsWith(';'));
+  asmRegs = {AX:0,BX:0,CX:0,DX:0,SP:0xFFFE,BP:0,SI:0,DI:0};
+  asmFlags = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+  let log = '--- تنفيذ البرنامج ---\n';
+  
+  asmLines.forEach((line, i) => {
+    const r = executeInstruction(line.trim(), asmRegs, asmFlags);
+    log += `[${i+1}] ${r.log}\n`;
+  });
+  log += '--- انتهى ---';
+  
+  renderRegGrid('asm-regs', asmRegs);
+  renderFlagsGrid('asm-flags', asmFlags);
+  const logEl = document.getElementById('asm-log');
+  logEl.textContent = log;
+  asmPc = 0;
+}
+
+function stepAssembly() {
+  if (asmPc === 0) {
+    asmLines = document.getElementById('asm-code').value.split('\n').filter(l=>l.trim()&&!l.trim().startsWith(';'));
+    asmRegs = {AX:0,BX:0,CX:0,DX:0,SP:0xFFFE,BP:0,SI:0,DI:0};
+    asmFlags = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+    document.getElementById('asm-log').textContent = '';
+  }
+  if (asmPc < asmLines.length) {
+    const r = executeInstruction(asmLines[asmPc], asmRegs, asmFlags);
+    const log = document.getElementById('asm-log');
+    log.textContent += `[${asmPc+1}] ${r.log}\n`;
+    asmPc++;
+    renderRegGrid('asm-regs', asmRegs);
+    renderFlagsGrid('asm-flags', asmFlags);
+  } else { asmPc = 0; }
+}
+
+function resetAssembly() {
+  asmPc = 0;
+  asmRegs = {AX:0,BX:0,CX:0,DX:0,SP:0xFFFE,BP:0,SI:0,DI:0};
+  asmFlags = {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0};
+  renderRegGrid('asm-regs', asmRegs);
+  renderFlagsGrid('asm-flags', asmFlags);
+  document.getElementById('asm-log').textContent = '';
+}
+
+function loadAsmExample(type) {
+  const exs = {
+    hello: {code:'MOV AX, 5\nMOV BX, 10\nADD AX, BX\nMOV CX, AX\nMOV DX, 3\nADD CX, DX', desc:'جمع الأعداد: AX=5, BX=10 → AX+BX=15'},
+    loop: {code:'MOV CX, 10\nMOV AX, 0\nINC AX\nDEC CX\nMOV BX, CX', desc:'حلقة LOOP: CX يبدأ من 10 وينقص'},
+    swap: {code:'MOV AX, 1234H\nMOV BX, 5678H\nMOV CX, AX\nMOV AX, BX\nMOV BX, CX', desc:'مبادلة AX و BX عبر CX مؤقت'},
+    factorial: {code:'MOV AX, 1\nMOV BX, 5\nMOV CX, BX\nMUL BX\nDEC BX\nMOV DX, AX', desc:'عمليات ضرب متتالية'},
+    shift: {code:'MOV AX, 1234H\nMOV BX, AX\nMOV CX, AX', desc:'إزاحة وتدوير البتات'},
+    compare: {code:'MOV AX, 100\nMOV BX, 50\nSUB AX, BX\nMOV CX, AX\nMOV AX, 5\nSUB AX, 5', desc:'مقارنة وقفز شرطي'}
+  };
+  const ex = exs[type];
+  if (ex) {
+    document.getElementById('asm-code').value = ex.code;
+    document.getElementById('asm-example-display').innerHTML = `<div class="info-box green">${ex.desc}</div>`;
+  }
+}
+
+// ============================================================
+// INIT ON LOAD
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  renderRegGrid('sim-registers', {AX:0,BX:0,CX:0,DX:0,SP:0,BP:0,SI:0,DI:0});
+  renderFlagsGrid('sim-flags', {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0});
+  renderRegGrid('inst-regs', {AX:0,BX:0,CX:0,DX:0,SP:0,BP:0,SI:0,DI:0});
+  renderFlagsGrid('inst-flags', {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0});
+  renderRegGrid('asm-regs', {AX:0,BX:0,CX:0,DX:0,SP:0xFFFE,BP:0,SI:0,DI:0});
+  renderFlagsGrid('asm-flags', {CF:0,PF:0,AF:0,ZF:0,SF:0,OF:0});
+  renderRegGrid('mov-reg-display', {AX:0,BX:0,CX:0,DX:0});
+  renderRegGrid('fe-regs', {AX:0,BX:0,CX:0,DX:0});
+  initMemDisplay();
+  calcCPI();
+  calcMIPS();
+  calcBusCapacity();
+  updateBitViz();
+  calcFlags();
+});
+</script>
+</body>
+</html>
